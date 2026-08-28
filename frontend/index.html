@@ -1,0 +1,633 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>DisasterSafe | Disaster Awareness & Preparedness</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+    <header class="navbar">
+
+        <div class="logo">
+            <span>◆</span> DisasterSafe
+        </div>
+
+        <nav>
+            <a href="#home">Home</a>
+            <a href="#assessment">Assessment</a>
+            <a href="#simulation">Simulation</a>
+            <a href="#guidance">Guidance</a>
+        </nav>
+
+        <button class="nav-btn" onclick="startAssessment()">
+            Get Prepared
+        </button>
+
+    </header>
+
+
+    <main>
+
+        <!-- HERO SECTION -->
+        <section id="home" class="hero">
+
+            <div class="hero-content">
+
+                <div class="badge">
+                    ● DISASTER AWARENESS & PREPAREDNESS
+                </div>
+
+                <h1>
+                    Prepared today.<br>
+                    <span>Safer tomorrow.</span>
+                </h1>
+
+                <p>
+                    Understand your disaster risk, test your preparedness,
+                    practice emergency decisions and receive guidance
+                    based on your situation.
+                </p>
+
+                <div class="hero-buttons">
+
+                    <button class="primary-btn"
+                            onclick="startAssessment()">
+                        Start Assessment →
+                    </button>
+
+                    <button class="secondary-btn"
+                            onclick="startSimulation()">
+                        Try What-If Simulation
+                    </button>
+
+                </div>
+
+                <div class="hero-stats">
+
+                    <div>
+                        <strong>Before</strong>
+                        <small>Prepare</small>
+                    </div>
+
+                    <div>
+                        <strong>During</strong>
+                        <small>Respond</small>
+                    </div>
+
+                    <div>
+                        <strong>After</strong>
+                        <small>Recover</small>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- HERO CARD -->
+            <div class="hero-card">
+
+                <div class="card-icon">
+                    🛡️
+                </div>
+
+                <h3>
+                    Assess • Simulate • Prepare
+                </h3>
+
+                <p>
+                    Check your preparedness, experience disaster
+                    situations through What-If simulations, and
+                    learn what to do before, during and after
+                    an emergency.
+                </p>
+
+                <div class="hero-card-points">
+
+                    <div>
+                        ✓ Assess your preparedness
+                    </div>
+
+                    <div>
+                        ✓ Practice emergency decisions
+                    </div>
+
+                    <div>
+                        ✓ Get personalized guidance
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- FEATURES -->
+        <section class="features">
+
+            <div class="section-heading">
+
+                <span>HOW IT HELPS</span>
+
+                <h2>
+                    One platform. Complete preparedness.
+                </h2>
+
+            </div>
+
+
+            <div class="feature-grid">
+
+                <div class="feature-card">
+
+                    <div class="feature-icon">
+                        📍
+                    </div>
+
+                    <h3>
+                        Location Awareness
+                    </h3>
+
+                    <p>
+                        Select your location and understand
+                        relevant disaster situations.
+                    </p>
+
+                </div>
+
+
+                <div class="feature-card">
+
+                    <div class="feature-icon">
+                        📊
+                    </div>
+
+                    <h3>
+                        Preparedness Score
+                    </h3>
+
+                    <p>
+                        Answer simple questions and identify
+                        areas where you need improvement.
+                    </p>
+
+                </div>
+
+
+                <div class="feature-card">
+
+                    <div class="feature-icon">
+                        🔄
+                    </div>
+
+                    <h3>
+                        What-If Simulation
+                    </h3>
+
+                    <p>
+                        Practice decisions using realistic
+                        hypothetical emergency situations.
+                    </p>
+
+                </div>
+
+
+                <div class="feature-card">
+
+                    <div class="feature-icon">
+                        🛡️
+                    </div>
+
+                    <h3>
+                        Safety Guidance
+                    </h3>
+
+                    <p>
+                        Get Before, During and After disaster
+                        guidance in one place.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ASSESSMENT -->
+        <section id="assessment" class="section">
+
+            <div class="section-heading">
+
+                <span>STEP 01</span>
+
+                <h2>
+                    Know your preparedness
+                </h2>
+
+                <p>
+                    Tell us about your situation and complete
+                    a short preparedness assessment.
+                </p>
+
+            </div>
+
+
+            <div class="assessment-card">
+
+                <div class="input-group">
+
+                    <label for="location">
+                        📍 Your Location
+                    </label>
+
+                    <select id="location">
+
+                        <option value="">
+                            Select location
+                        </option>
+
+                        <option value="Bengaluru">
+                            Bengaluru
+                        </option>
+
+                        <option value="Mysuru">
+                            Mysuru
+                        </option>
+
+                        <option value="Mangaluru">
+                            Mangaluru
+                        </option>
+
+                        <option value="Hubballi-Dharwad">
+                            Hubballi-Dharwad
+                        </option>
+
+                        <option value="Other">
+                            Other
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="input-group">
+
+                    <label for="disaster">
+                        ⚠ Disaster Type
+                    </label>
+
+                    <select id="disaster">
+
+                        <option value="">
+                            Select disaster
+                        </option>
+
+                        <option value="Flood">
+                            Flood
+                        </option>
+
+                        <option value="Earthquake">
+                            Earthquake
+                        </option>
+
+                        <option value="Fire">
+                            Fire
+                        </option>
+
+                        <option value="Cyclone">
+                            Cyclone
+                        </option>
+
+                        <option value="Landslide">
+                            Landslide
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <button class="primary-btn full-btn"
+                        onclick="beginQuestionnaire()">
+
+                    Continue to Assessment →
+
+                </button>
+
+
+                <p id="assessmentMessage"></p>
+
+            </div>
+
+        </section>
+
+
+        <!-- QUESTIONNAIRE -->
+        <section id="questionnaire"
+                 class="section hidden">
+
+            <div class="section-heading">
+
+                <span>STEP 02</span>
+
+                <h2>
+                    Preparedness Check
+                </h2>
+
+                <p>
+                    Answer honestly. Your answers help identify
+                    areas that may need attention.
+                </p>
+
+            </div>
+
+
+            <div class="question-card">
+
+                <div class="question-top">
+
+                    <span id="questionNumber">
+                        Question 1 of 5
+                    </span>
+
+                    <span id="questionPercentage">
+                        0%
+                    </span>
+
+                </div>
+
+
+                <div class="progress-bar">
+
+                    <div id="questionProgress"></div>
+
+                </div>
+
+
+                <h3 id="questionText"></h3>
+
+
+                <div id="questionOptions"
+                     class="question-options">
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- RESULT -->
+        <section id="result"
+                 class="section hidden">
+
+            <div class="section-heading">
+
+                <span>YOUR RESULT</span>
+
+                <h2>
+                    Preparedness Overview
+                </h2>
+
+            </div>
+
+
+            <div class="result-grid">
+
+                <div class="score-card">
+
+                    <div class="score-circle">
+
+                        <span id="score">
+                            0
+                        </span>
+
+                        <small>
+                            /100
+                        </small>
+
+                    </div>
+
+
+                    <h3 id="scoreTitle">
+                        Your Preparedness Score
+                    </h3>
+
+
+                    <p id="scoreMessage"></p>
+
+                </div>
+
+
+                <div class="weak-card">
+
+                    <h3>
+                        Areas to Improve
+                    </h3>
+
+                    <ul id="weakAreas"></ul>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- WHAT-IF SIMULATION -->
+        <section id="simulation"
+                 class="simulation-section">
+
+            <div class="section-heading">
+
+                <span>STEP 03</span>
+
+                <h2>
+                    What-If Disaster Simulation
+                </h2>
+
+                <p>
+                    What would you do if an emergency happened?
+                    Make a decision and see the consequence.
+                </p>
+
+            </div>
+
+
+            <div class="simulation-card">
+
+                <div class="simulation-label">
+                    HYPOTHETICAL SITUATION
+                </div>
+
+
+                <h3 id="simulationQuestion">
+
+                    Select a disaster type in the assessment
+                    section to begin the simulation.
+
+                </h3>
+
+
+                <div id="simulationOptions"
+                     class="simulation-options">
+
+                    <button onclick="startSimulation()">
+                        Start Simulation
+                    </button>
+
+                </div>
+
+
+                <div id="simulationResult"
+                     class="simulation-result hidden">
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- GUIDANCE -->
+        <section id="guidance"
+                 class="section">
+
+            <div class="section-heading">
+
+                <span>STEP 04</span>
+
+                <h2>
+                    Before • During • After
+                </h2>
+
+                <p>
+                    Safety information organized around the
+                    three important stages of a disaster.
+                </p>
+
+            </div>
+
+
+            <div class="guidance-grid">
+
+                <div class="guidance-card">
+
+                    <div class="guidance-number">
+                        01
+                    </div>
+
+                    <h3>
+                        Before
+                    </h3>
+
+                    <p>
+                        Prepare emergency supplies, understand
+                        local risks and plan how your household
+                        will respond.
+                    </p>
+
+                </div>
+
+
+                <div class="guidance-card">
+
+                    <div class="guidance-number">
+                        02
+                    </div>
+
+                    <h3>
+                        During
+                    </h3>
+
+                    <p>
+                        Stay calm, follow official instructions,
+                        avoid dangerous areas and communicate
+                        important information.
+                    </p>
+
+                </div>
+
+
+                <div class="guidance-card">
+
+                    <div class="guidance-number">
+                        03
+                    </div>
+
+                    <h3>
+                        After
+                    </h3>
+
+                    <p>
+                        Check for immediate hazards, follow
+                        recovery instructions and help others
+                        when it is safe to do so.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer>
+
+        <div class="footer-content">
+
+            <div>
+
+                <h3>
+                    DisasterSafe
+                </h3>
+
+                <p>
+                    Awareness today. Preparedness for tomorrow.
+                </p>
+
+            </div>
+
+
+            <div class="footer-team">
+
+                <strong>
+                    Project Team
+                </strong>
+
+                <p>
+                    Akash M H • Hriday Sharma • Pavan S
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="copyright">
+
+            © 2026 DisasterSafe — Academic Project
+
+        </div>
+
+    </footer>
+
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>
+
