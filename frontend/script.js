@@ -1,576 +1,522 @@
-const questions = [
-    {
-        text: "Do you know the emergency contact numbers for your area?",
-        category: "Emergency Contacts"
-    },
-    {
-        text: "Does your household have a basic emergency kit?",
-        category: "Emergency Kit"
-    },
-    {
-        text: "Do you know a safe place or evacuation route?",
-        category: "Evacuation Planning"
-    },
-    {
-        text: "Does your household have an emergency communication plan?",
-        category: "Communication Plan"
-    },
-    {
-        text: "Do you know what to do during your selected disaster?",
-        category: "Disaster Knowledge"
+// ================================
+// DISASTER SAFE - SCRIPT
+// ================================
+
+
+// ================================
+// CHECKLIST
+// ================================
+
+function updateChecklist() {
+
+    const items = document.querySelectorAll(
+        ".checklist input[type='checkbox']"
+    );
+
+    let completed = 0;
+
+    items.forEach(function (item) {
+
+        if (item.checked) {
+            completed++;
+        }
+
+    });
+
+    const counter = document.getElementById("checklistCount");
+
+    if (counter) {
+        counter.textContent = completed + "/" + items.length;
     }
-];
-
-let currentQuestion = 0;
-let answers = [];
-
-let selectedLocation = "";
-let selectedDisaster = "";
-
-
-// ===============================
-// PREPAREDNESS ASSESSMENT
-// ===============================
-
-function startAssessment() {
-    document.getElementById("assessment")
-        .scrollIntoView({ behavior: "smooth" });
 }
 
 
-function beginQuestionnaire() {
+// ================================
+// PREPAREDNESS ASSESSMENT
+// ================================
 
-    selectedLocation =
-        document.getElementById("location").value;
+const questions = [
 
-    selectedDisaster =
-        document.getElementById("disaster").value;
+    {
+        text: "Do you know the safest place to go during an emergency?",
 
-    const message =
-        document.getElementById("assessmentMessage");
+        options: [
+            ["Yes, I know exactly where to go", 20],
+            ["I have some idea", 10],
+            ["No, I don't know", 0]
+        ]
+    },
 
-    if (!selectedLocation || !selectedDisaster) {
+    {
+        text: "Do you have basic emergency supplies ready?",
 
-        message.textContent =
-            "Please select your location and disaster type.";
+        options: [
+            ["Yes, they are ready", 20],
+            ["I have some supplies", 10],
+            ["No, not yet", 0]
+        ]
+    },
+
+    {
+        text: "Do you have an emergency communication plan?",
+
+        options: [
+            ["Yes, we have a plan", 20],
+            ["We have discussed it", 10],
+            ["No plan yet", 0]
+        ]
+    },
+
+    {
+        text: "Do you know an evacuation route or safer area?",
+
+        options: [
+            ["Yes", 20],
+            ["I have some idea", 10],
+            ["No", 0]
+        ]
+    },
+
+    {
+        text: "Do you know where to get official emergency information?",
+
+        options: [
+            ["Yes", 20],
+            ["Not sure", 10],
+            ["No", 0]
+        ]
+    }
+
+];
+
+let currentQuestion = 0;
+let totalScore = 0;
+
+
+// ================================
+// START PREPAREDNESS
+// ================================
+
+function beginPreparedness() {
+
+    const location = document.getElementById("location").value;
+    const disaster = document.getElementById("disaster").value;
+
+    if (location === "" || disaster === "") {
+
+        alert(
+            "Please select your location and disaster type first."
+        );
 
         return;
     }
 
-    message.textContent = "";
-
     currentQuestion = 0;
-    answers = [];
+    totalScore = 0;
 
-    document.getElementById("questionnaire")
-        .classList.remove("hidden");
+    const assessment = document.getElementById("assessment");
 
-    document.getElementById("questionnaire")
-        .scrollIntoView({ behavior: "smooth" });
+    assessment.classList.remove("hidden");
+
+    document.getElementById("selectedSituation").textContent =
+        "Preparing for " + disaster + " in " + location + ".";
+
+    assessment.scrollIntoView({
+        behavior: "smooth"
+    });
 
     showQuestion();
 }
 
 
+// ================================
+// SHOW QUESTION
+// ================================
+
 function showQuestion() {
 
     const question = questions[currentQuestion];
 
-    document.getElementById("questionText")
-        .textContent = question.text;
-
-    document.getElementById("questionNumber")
-        .textContent =
-        `Question ${currentQuestion + 1} of ${questions.length}`;
+    document.getElementById("questionNumber").textContent =
+        "Question " +
+        (currentQuestion + 1) +
+        " of " +
+        questions.length;
 
     const percentage =
         Math.round(
             ((currentQuestion + 1) / questions.length) * 100
         );
 
-    document.getElementById("questionPercentage")
-        .textContent = `${percentage}%`;
+    document.getElementById("questionPercentage").textContent =
+        percentage + "%";
 
-    document.getElementById("questionProgress")
-        .style.width = `${percentage}%`;
+    document.getElementById("questionProgress").style.width =
+        percentage + "%";
+
+    document.getElementById("questionText").textContent =
+        question.text;
+
 
     const options =
         document.getElementById("questionOptions");
 
     options.innerHTML = "";
 
-    const choices = [
-        {
-            text: "Yes",
-            value: 1
-        },
-        {
-            text: "Partially",
-            value: 0.5
-        },
-        {
-            text: "No",
-            value: 0
-        }
-    ];
 
-    choices.forEach(choice => {
+    question.options.forEach(function (option) {
 
-        const button =
-            document.createElement("button");
+        const button = document.createElement("button");
 
-        button.textContent = choice.text;
+        button.type = "button";
 
-        button.onclick = () => {
-            selectAnswer(choice.value);
+        button.textContent = option[0];
+
+        button.onclick = function () {
+
+            totalScore += option[1];
+
+            currentQuestion++;
+
+            if (currentQuestion < questions.length) {
+
+                showQuestion();
+
+            } else {
+
+                showResult();
+
+            }
+
         };
 
         options.appendChild(button);
+
     });
 }
 
 
-function selectAnswer(value) {
-
-    answers.push({
-        category: questions[currentQuestion].category,
-        value: value
-    });
-
-    if (currentQuestion < questions.length - 1) {
-
-        currentQuestion++;
-
-        showQuestion();
-
-    } else {
-
-        showResult();
-    }
-}
-
+// ================================
+// RESULT
+// ================================
 
 function showResult() {
 
-    const total =
-        answers.reduce(
-            (sum, answer) => sum + answer.value,
-            0
-        );
-
-    const score =
-        Math.round(
-            (total / questions.length) * 100
-        );
-
-    document.getElementById("score")
-        .textContent = score;
-
-    let title;
-    let message;
-
-    if (score >= 80) {
-
-        title = "Good Preparedness";
-
-        message =
-            "Your preparedness level is strong. Continue reviewing your emergency plans.";
-
-    } else if (score >= 50) {
-
-        title = "Moderate Preparedness";
-
-        message =
-            "You have a good starting point, but some areas need improvement.";
-
-    } else {
-
-        title = "Needs Improvement";
-
-        message =
-            "Your assessment shows several areas where additional preparation is recommended.";
-    }
-
-    document.getElementById("scoreTitle")
-        .textContent = title;
-
-    document.getElementById("scoreMessage")
-        .textContent =
-        `${message} Location: ${selectedLocation}. Disaster: ${selectedDisaster}.`;
-
-    const weakAreas =
-        document.getElementById("weakAreas");
-
-    weakAreas.innerHTML = "";
-
-    const weak =
-        answers.filter(
-            answer => answer.value < 1
-        );
-
-    if (weak.length === 0) {
-
-        const li = document.createElement("li");
-
-        li.textContent =
-            "No major weak areas identified.";
-
-        weakAreas.appendChild(li);
-
-    } else {
-
-        weak.forEach(answer => {
-
-            const li =
-                document.createElement("li");
-
-            li.textContent =
-                `${answer.category} — needs attention`;
-
-            weakAreas.appendChild(li);
-        });
-    }
+    document.getElementById("assessment")
+        .classList.add("hidden");
 
     document.getElementById("result")
         .classList.remove("hidden");
 
-    document.getElementById("result")
-        .scrollIntoView({ behavior: "smooth" });
+    document.getElementById("score").textContent =
+        totalScore;
 
-    localStorage.setItem(
-        "preparednessScore",
-        score
-    );
+
+    const title =
+        document.getElementById("scoreTitle");
+
+    const message =
+        document.getElementById("scoreMessage");
+
+    const recommendations =
+        document.getElementById("weakAreas");
+
+    recommendations.innerHTML = "";
+
+
+    if (totalScore >= 80) {
+
+        title.textContent = "Well prepared";
+
+        message.textContent =
+            "You have a good foundation. Keep your preparedness up to date.";
+
+        addRecommendation(
+            "Review your emergency plan regularly."
+        );
+
+        addRecommendation(
+            "Check your emergency supplies."
+        );
+
+    }
+
+    else if (totalScore >= 50) {
+
+        title.textContent = "Partly prepared";
+
+        message.textContent =
+            "You have some preparations in place. A few improvements can help.";
+
+        addRecommendation(
+            "Complete your emergency supplies."
+        );
+
+        addRecommendation(
+            "Review evacuation routes."
+        );
+
+        addRecommendation(
+            "Create a household communication plan."
+        );
+
+    }
+
+    else {
+
+        title.textContent =
+            "More preparation needed";
+
+        message.textContent =
+            "Start with the basics and build your preparedness step by step.";
+
+        addRecommendation(
+            "Prepare a basic emergency kit."
+        );
+
+        addRecommendation(
+            "Learn safer places near you."
+        );
+
+        addRecommendation(
+            "Save important emergency contacts."
+        );
+
+        addRecommendation(
+            "Learn where to receive official alerts."
+        );
+    }
+
+
+    document.getElementById("result")
+        .scrollIntoView({
+            behavior: "smooth"
+        });
 }
 
 
-// ===============================
-// WHAT-IF DISASTER SIMULATION
-// ===============================
+function addRecommendation(text) {
 
-const simulations = {
+    const li = document.createElement("li");
 
-    Flood: [
-        {
-            situation:
-                "Heavy rainfall has caused flooding near your area. What should you do first?",
-            options: [
-                {
-                    text: "Move to a safer location and follow official warnings.",
-                    correct: true,
-                    feedback:
-                        "Correct. Move away from danger and follow official emergency instructions."
-                },
-                {
-                    text: "Walk through moving floodwater to check the road.",
-                    correct: false,
-                    feedback:
-                        "Avoid entering floodwater because hidden hazards may be present."
-                },
-                {
-                    text: "Wait near the flooded area to see what happens.",
-                    correct: false,
-                    feedback:
-                        "Staying near a dangerous flooded area can increase your risk."
-                }
-            ]
-        },
+    li.textContent = text;
 
-        {
-            situation:
-                "The water level is rising around your home. What is the safer choice?",
-            options: [
-                {
-                    text: "Move to a higher and safer location as instructed.",
-                    correct: true,
-                    feedback:
-                        "Correct. Moving to a safer location can reduce exposure to rising water."
-                },
-                {
-                    text: "Stay outside near the water.",
-                    correct: false,
-                    feedback:
-                        "Avoid staying near rising floodwater."
-                },
-                {
-                    text: "Drive through a flooded road.",
-                    correct: false,
-                    feedback:
-                        "Avoid flooded roads and follow official travel instructions."
-                }
-            ]
-        }
-    ],
-
-    Earthquake: [
-        {
-            situation:
-                "You feel the ground shaking while you are indoors. What should you do?",
-            options: [
-                {
-                    text: "Drop, cover and hold on in a safe position.",
-                    correct: true,
-                    feedback:
-                        "Correct. Protect yourself from falling objects and remain in a safer position."
-                },
-                {
-                    text: "Run immediately toward windows.",
-                    correct: false,
-                    feedback:
-                        "Stay away from windows and objects that may fall."
-                },
-                {
-                    text: "Use an elevator immediately.",
-                    correct: false,
-                    feedback:
-                        "Avoid elevators during an earthquake emergency."
-                }
-            ]
-        },
-
-        {
-            situation:
-                "The shaking stops. What should you do next?",
-            options: [
-                {
-                    text: "Check your surroundings and follow official instructions.",
-                    correct: true,
-                    feedback:
-                        "Correct. Stay alert for hazards and follow official guidance."
-                },
-                {
-                    text: "Return immediately to damaged areas.",
-                    correct: false,
-                    feedback:
-                        "Avoid potentially damaged or unsafe areas."
-                },
-                {
-                    text: "Ignore further warnings.",
-                    correct: false,
-                    feedback:
-                        "Continue monitoring official emergency information."
-                }
-            ]
-        }
-    ],
-
-    Fire: [
-        {
-            situation:
-                "You notice a fire inside a building. What should you do?",
-            options: [
-                {
-                    text: "Raise the alarm and leave using a safe exit.",
-                    correct: true,
-                    feedback:
-                        "Correct. Alert others and evacuate using a safe route."
-                },
-                {
-                    text: "Stay inside and investigate the fire.",
-                    correct: false,
-                    feedback:
-                        "Do not unnecessarily approach a fire."
-                },
-                {
-                    text: "Use an elevator to leave.",
-                    correct: false,
-                    feedback:
-                        "Use safe evacuation routes rather than elevators during a fire."
-                }
-            ]
-        },
-
-        {
-            situation:
-                "Smoke is making it difficult to see the exit. What should you do?",
-            options: [
-                {
-                    text: "Stay low and follow a safe evacuation route.",
-                    correct: true,
-                    feedback:
-                        "Correct. Stay low and follow the safest available exit route."
-                },
-                {
-                    text: "Move toward the thickest smoke.",
-                    correct: false,
-                    feedback:
-                        "Avoid areas with heavy smoke."
-                },
-                {
-                    text: "Return to collect belongings.",
-                    correct: false,
-                    feedback:
-                        "Do not delay evacuation to collect belongings."
-                }
-            ]
-        }
-    ],
-
-    Cyclone: [
-        {
-            situation:
-                "A cyclone warning has been issued for your area. What should you do?",
-            options: [
-                {
-                    text: "Follow official warnings and prepare to move to a safer place.",
-                    correct: true,
-                    feedback:
-                        "Correct. Follow official instructions and prepare for changing conditions."
-                },
-                {
-                    text: "Go outside to observe the weather.",
-                    correct: false,
-                    feedback:
-                        "Avoid unnecessary outdoor exposure during dangerous weather."
-                },
-                {
-                    text: "Ignore the warning.",
-                    correct: false,
-                    feedback:
-                        "Official warnings should be taken seriously."
-                }
-            ]
-        }
-    ],
-
-    Landslide: [
-        {
-            situation:
-                "Heavy rain occurs near a hilly area and a landslide warning is issued. What should you do?",
-            options: [
-                {
-                    text: "Move away from the danger zone following official instructions.",
-                    correct: true,
-                    feedback:
-                        "Correct. Move away from potentially unstable areas."
-                },
-                {
-                    text: "Go closer to observe the slope.",
-                    correct: false,
-                    feedback:
-                        "Avoid approaching unstable slopes."
-                },
-                {
-                    text: "Wait directly below the hillside.",
-                    correct: false,
-                    feedback:
-                        "Avoid areas that may be affected by falling soil or debris."
-                }
-            ]
-        }
-    ]
-};
+    document.getElementById("weakAreas")
+        .appendChild(li);
+}
 
 
-let currentSimulation = 0;
-let simulationData = [];
-let simulationScore = 0;
+// ================================
+// EMERGENCY GUIDANCE
+// ================================
+
+function showEmergency(type) {
+
+    const box =
+        document.getElementById("emergencyInfo");
+
+    let title = "";
+    let actions = [];
 
 
-function startSimulation() {
+    if (type === "Fire") {
 
-    const disaster =
-        document.getElementById("disaster").value;
+        title = "If there is a fire";
 
-    if (!disaster) {
+        actions = [
+            "Move away from the fire.",
+            "Alert people nearby.",
+            "Leave using a safe exit if possible.",
+            "Do not use an elevator.",
+            "Follow official emergency instructions."
+        ];
+
+    }
+
+    else if (type === "Flood") {
+
+        title = "If flooding is occurring";
+
+        actions = [
+            "Move to safer or higher ground when advised.",
+            "Stay away from moving floodwater.",
+            "Do not walk or drive through flooded roads.",
+            "Follow official evacuation instructions."
+        ];
+
+    }
+
+    else if (type === "Earthquake") {
+
+        title = "If an earthquake is happening";
+
+        actions = [
+            "Drop, Cover and Hold On.",
+            "Stay away from windows.",
+            "Stay indoors until the shaking stops.",
+            "Follow official instructions afterward."
+        ];
+
+    }
+
+    else if (type === "Cyclone") {
+
+        title = "If a cyclone is approaching";
+
+        actions = [
+            "Follow official warnings.",
+            "Stay indoors when advised.",
+            "Stay away from windows.",
+            "Keep emergency supplies ready."
+        ];
+
+    }
+
+    else {
+
+        title = "Emergency safety";
+
+        actions = [
+            "Stay calm.",
+            "Move away from immediate hazards.",
+            "Follow official emergency instructions."
+        ];
+    }
+
+
+    let html = "<h3>" + title + "</h3>";
+
+    html += "<ul>";
+
+    actions.forEach(function (action) {
+
+        html += "<li>" + action + "</li>";
+
+    });
+
+    html += "</ul>";
+
+    box.innerHTML = html;
+
+    box.classList.remove("hidden");
+
+    box.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest"
+    });
+}
+
+
+// ================================
+// SOS
+// ================================
+
+function openSOS() {
+
+    const panel =
+        document.getElementById("sosPanel");
+
+    if (!panel) {
+        return;
+    }
+
+    panel.classList.remove("hidden");
+
+    panel.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+}
+
+
+function closeSOS() {
+
+    const panel =
+        document.getElementById("sosPanel");
+
+    if (!panel) {
+        return;
+    }
+
+    panel.classList.add("hidden");
+}
+
+
+// ================================
+// SHARE LOCATION
+// ================================
+
+function shareLocation() {
+
+    if (!navigator.geolocation) {
 
         alert(
-            "Please select a disaster type in the assessment section first."
+            "Location sharing is not supported on this device."
         );
 
         return;
     }
 
-    simulationData =
-        simulations[disaster] || simulations.Flood;
 
-    currentSimulation = 0;
-    simulationScore = 0;
+    navigator.geolocation.getCurrentPosition(
 
-    document.getElementById("simulation")
-        .scrollIntoView({ behavior: "smooth" });
+        function (position) {
 
-    showSimulation();
-}
+            const latitude =
+                position.coords.latitude;
 
-
-function showSimulation() {
-
-    const data =
-        simulationData[currentSimulation];
-
-    document.getElementById("simulationQuestion")
-        .textContent = data.situation;
-
-    const options =
-        document.getElementById("simulationOptions");
-
-    options.innerHTML = "";
-
-    document.getElementById("simulationResult")
-        .classList.add("hidden");
-
-    data.options.forEach(option => {
-
-        const button =
-            document.createElement("button");
-
-        button.textContent = option.text;
-
-        button.onclick = () => {
-            chooseSimulationAnswer(option, button);
-        };
-
-        options.appendChild(button);
-    });
-}
+            const longitude =
+                position.coords.longitude;
 
 
-function chooseSimulationAnswer(option, clickedButton) {
+            const mapLink =
+                "https://www.google.com/maps?q=" +
+                latitude +
+                "," +
+                longitude;
 
-    const result =
-        document.getElementById("simulationResult");
 
-    const buttons =
-        document.querySelectorAll(
-            "#simulationOptions button"
-        );
+            if (navigator.share) {
 
-    buttons.forEach(button => {
-        button.disabled = true;
-        button.style.opacity = "0.65";
-    });
+                navigator.share({
 
-    if (option.correct) {
+                    title: "Emergency Location",
 
-        simulationScore++;
+                    text:
+                        "My current location: " +
+                        mapLink
 
-        clickedButton.style.opacity = "1";
+                });
 
-    }
+            }
 
-    result.textContent = option.feedback;
+            else {
 
-    result.classList.remove("hidden");
+                alert(
+                    "Your location:\n" +
+                    mapLink
+                );
+            }
 
-    setTimeout(() => {
+        },
 
-        currentSimulation++;
+        function () {
 
-        if (currentSimulation < simulationData.length) {
+            alert(
+                "Location permission was not allowed."
+            );
 
-            showSimulation();
-
-        } else {
-
-            showSimulationComplete();
         }
 
-    }, 1800);
+    );
 }
 
 
-function showSimulationComplete() {
+// ================================
+// WHAT-IF SCENARIO
+// ================================
+
+function startSimulation() {
 
     const question =
         document.getElementById("simulationQuestion");
@@ -578,43 +524,257 @@ function showSimulationComplete() {
     const options =
         document.getElementById("simulationOptions");
 
+    const step =
+        document.getElementById("simulationStep");
+
     const result =
         document.getElementById("simulationResult");
 
+
+    step.textContent = "Scenario 1";
+
     question.textContent =
-        "Simulation Complete";
+        "An earthquake starts while you are inside a building. What should you do first?";
+
+
+    result.classList.add("hidden");
+
+    result.innerHTML = "";
 
     options.innerHTML = "";
 
-    result.classList.remove("hidden");
 
-    result.textContent =
-        `You completed the simulation with ${simulationScore} correct decision(s) out of ${simulationData.length}.`;
+    const choices = [
+
+        [
+            "Run immediately toward the stairs.",
+            false,
+            "During shaking, sudden movement can increase risk."
+        ],
+
+        [
+            "Drop, Cover and Hold On.",
+            true,
+            "Correct. Drop, Cover and Hold On is the recommended immediate response."
+        ],
+
+        [
+            "Stand near a window.",
+            false,
+            "Windows can be hazardous during earthquake shaking."
+        ]
+
+    ];
+
+
+    choices.forEach(function (choice) {
+
+        const button =
+            document.createElement("button");
+
+        button.type = "button";
+
+        button.textContent =
+            choice[0];
+
+
+        button.onclick = function () {
+
+            result.classList.remove("hidden");
+
+
+            if (choice[1]) {
+
+                result.innerHTML =
+                    "<strong>Good decision.</strong><br>" +
+                    choice[2];
+
+            }
+
+            else {
+
+                result.innerHTML =
+                    "<strong>Think again.</strong><br>" +
+                    choice[2];
+
+            }
+
+        };
+
+
+        options.appendChild(button);
+
+    });
 }
 
 
-// Automatically start simulation when the user
-// clicks the What-If section button after selecting
-// a disaster.
+// ================================
+// BEFORE / DURING / AFTER
+// ================================
 
-document.addEventListener("DOMContentLoaded", () => {
+function showGuide(type, button) {
 
-    const simulationLink =
-        document.querySelector(
-            'a[href="#simulation"]'
-        );
+    const content =
+        document.getElementById("guideContent");
 
-    if (simulationLink) {
 
-        simulationLink.addEventListener(
-            "click",
-            function (event) {
+    document.querySelectorAll(".guide-tab")
+        .forEach(function (tab) {
 
-                event.preventDefault();
+            tab.classList.remove("active");
 
-                startSimulation();
-            }
-        );
+        });
+
+
+    if (button) {
+        button.classList.add("active");
     }
 
-});
+
+    if (type === "before") {
+
+        content.innerHTML = `
+
+            <div class="guide-icon">
+                🧰
+            </div>
+
+            <div>
+
+                <h3>
+                    Prepare before an emergency
+                </h3>
+
+                <p>
+                    Prepare your household before an emergency occurs.
+                </p>
+
+                <ul>
+
+                    <li>
+                        Know the risks in your area.
+                    </li>
+
+                    <li>
+                        Prepare essential supplies.
+                    </li>
+
+                    <li>
+                        Keep important contacts available.
+                    </li>
+
+                    <li>
+                        Know evacuation routes and safer places.
+                    </li>
+
+                </ul>
+
+            </div>
+
+        `;
+
+    }
+
+    else if (type === "during") {
+
+        content.innerHTML = `
+
+            <div class="guide-icon">
+                🚨
+            </div>
+
+            <div>
+
+                <h3>
+                    Stay safe during an emergency
+                </h3>
+
+                <p>
+                    Protect yourself from immediate hazards
+                    and follow official instructions.
+                </p>
+
+                <ul>
+
+                    <li>
+                        Move to a safer location when advised.
+                    </li>
+
+                    <li>
+                        Follow official warnings.
+                    </li>
+
+                    <li>
+                        Avoid unnecessary travel.
+                    </li>
+
+                    <li>
+                        Help others when it is safe to do so.
+                    </li>
+
+                </ul>
+
+            </div>
+
+        `;
+
+    }
+
+    else {
+
+        content.innerHTML = `
+
+            <div class="guide-icon">
+                🏠
+            </div>
+
+            <div>
+
+                <h3>
+                    After an emergency
+                </h3>
+
+                <p>
+                    Continue following official information
+                    and avoid dangerous areas.
+                </p>
+
+                <ul>
+
+                    <li>
+                        Check yourself and others for injuries.
+                    </li>
+
+                    <li>
+                        Avoid damaged buildings.
+                    </li>
+
+                    <li>
+                        Contact emergency services when necessary.
+                    </li>
+
+                    <li>
+                        Follow recovery instructions.
+                    </li>
+
+                </ul>
+
+            </div>
+
+        `;
+    }
+}
+
+
+// ================================
+// PAGE LOAD
+// ================================
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+        updateChecklist();
+
+    }
+);
