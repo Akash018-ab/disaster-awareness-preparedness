@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ResilienceHub | Awareness & Preparedness Towards Disaster Management{% endblock %}</title>
+    
+    <!-- Meta tags -->
+    <meta name="description" content="A real-world civic disaster preparedness platform with hazard awareness, educational YouTube drills, interactive assessment scoring, What-If simulations, and offline database support.">
+    
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23E63946'><path d='M12 2L1 21h22L12 2zm0 3.99L19.53 19H4.47L12 5.99zM11 10v4h2v-4h-2zm0 6v2h2v-2h-2z'/></svg>" type="image/svg+xml">
+
+    <!-- Bootstrap 5 CSS CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    <!-- Web App Manifest for PWA -->
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+    <!-- TOP EMERGENCY ALERT TICKER -->
+    <div class="top-advisory-bar text-white py-1 px-3 d-flex align-items-center justify-content-between">
+        <div class="container-fluid d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center overflow-hidden">
+                <span class="badge bg-danger text-white text-uppercase me-2 fw-bold px-2 py-1 pulse-badge">
+                    <i class="bi bi-broadcast me-1"></i> Live Early Warning
+                </span>
+                <span class="advisory-text text-truncate small fw-medium">
+                    ⚡ Modeled after NDMA SACHET: Red Alert issued for coastal storm surges in Bay of Bengal. Stay tuned to official advisories.
+                </span>
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                <span class="badge bg-dark text-success border border-success fw-bold font-monospace d-none d-md-inline">
+                    <i class="bi bi-hdd-fill me-1"></i> Dual DB (MySQL/SQLite)
+                </span>
+                <button class="btn btn-sm btn-outline-light py-0 px-2 text-xs" data-bs-toggle="modal" data-bs-target="#sosModal">
+                    <i class="bi bi-radioactive text-warning"></i> SOS TOOLKIT
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN NAVIGATION BAR -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top shadow-sm border-bottom">
+        <div class="container-fluid px-3 px-lg-4">
+            <!-- Brand Logo -->
+            <a class="navbar-brand d-flex align-items-center gap-2 fw-extrabold" href="{{ url_for('index') }}">
+                <span class="brand-shield d-flex align-items-center justify-content-center text-white">
+                    <i class="bi bi-shield-fill-exclamation fs-5"></i>
+                </span>
+                <span class="brand-name">
+                    Resilience<span class="text-danger">Hub</span>
+                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle ms-1 text-xs">Mini-Project</span>
+                </span>
+            </a>
+
+            <!-- Mobile Toggle -->
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <!-- Navigation Links -->
+            <div class="collapse navbar-collapse" id="mainNavbar">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 fw-semibold text-sm">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'index' %}active text-danger{% endif %}" href="{{ url_for('index') }}">
+                            <i class="bi bi-house-door me-1"></i> Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'disasters_catalog' %}active text-danger{% endif %}" href="{{ url_for('disasters_catalog') }}">
+                            <i class="bi bi-book me-1"></i> 5 Disasters & Videos
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'assessment' %}active text-danger{% endif %}" href="{{ url_for('assessment') }}">
+                            <i class="bi bi-clipboard2-check me-1"></i> Assess Preparedness
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'simulation' %}active text-danger{% endif %}" href="{{ url_for('simulation') }}">
+                            <i class="bi bi-joystick me-1"></i> What-If Drill
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'checklist' %}active text-danger{% endif %}" href="{{ url_for('checklist') }}">
+                            <i class="bi bi-backpack2 me-1"></i> 72h Go-Bag
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'alerts' %}active text-danger{% endif %}" href="{{ url_for('alerts') }}">
+                            <i class="bi bi-bell me-1"></i> Official Alerts
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'emergency_contacts' %}active text-danger{% endif %}" href="{{ url_for('emergency_contacts') }}">
+                            <i class="bi bi-telephone me-1"></i> Helplines
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- User Session Actions -->
+                <div class="d-flex align-items-center gap-2">
+                    {% if current_user %}
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-outline-light dropdown-toggle d-flex align-items-center gap-1" type="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-person-circle"></i> {{ current_user.name.split()[0] }}
+                                {% if current_user.role == 'admin' %}
+                                    <span class="badge bg-danger ms-1">Admin</span>
+                                {% endif %}
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow">
+                                <li><a class="dropdown-item" href="{{ url_for('user_dashboard') }}"><i class="bi bi-speedometer2 me-2"></i>My Dashboard</a></li>
+                                {% if current_user.role == 'admin' %}
+                                    <li><a class="dropdown-item text-danger" href="{{ url_for('admin_dashboard') }}"><i class="bi bi-shield-lock me-2"></i>Admin Console</a></li>
+                                {% endif %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-danger" href="{{ url_for('logout') }}"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                            </ul>
+                        </div>
+                    {% else %}
+                        <a href="{{ url_for('login') }}" class="btn btn-sm btn-outline-light fw-bold px-3">
+                            Login
+                        </a>
+                        <a href="{{ url_for('register') }}" class="btn btn-sm btn-danger fw-bold px-3">
+                            Sign Up
+                        </a>
+                    {% endif %}
+
+                    <!-- Emergency SOS Button -->
+                    <button class="btn btn-sm btn-danger fw-bold ms-1 d-flex align-items-center gap-1 shadow-sm" data-bs-toggle="modal" data-bs-target="#sosModal">
+                        <i class="bi bi-broadcast"></i> SOS
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- FLASH MESSAGES -->
+    <div class="container mt-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- MAIN PAGE CONTENT -->
+    <main class="flex-grow-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white text-dark py-5 mt-5 border-top">
+        <div class="container">
+            <div class="row g-4 mb-4">
+                <div class="col-lg-4">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <span class="brand-shield text-white"><i class="bi bi-shield-fill-exclamation fs-5"></i></span>
+                        <span class="fs-5 fw-bold text-white">Resilience<span class="text-danger">Hub</span></span>
+                    </div>
+                    <p class="small text-slate-400">
+                        A comprehensive college mini project developed for academic evaluation. Empowers communities with practical Before-During-After disaster operating procedures, verified drill videos, What-If simulation dilemmas, and dynamic assessment scoring.
+                    </p>
+                    <div class="text-xs text-slate-500 font-monospace">
+                        Tech Stack: Python Flask • MySQL / SQLite • Bootstrap 5 • Chart.js • IndexedDB PWA
+                    </div>
+                </div>
+
+                <div class="col-lg-2 col-6">
+                    <h6 class="text-white fw-bold text-uppercase small mb-3">Disaster Guides</h6>
+                    <ul class="list-unstyled small space-y-2">
+                        <li><a href="{{ url_for('disaster_detail', slug='earthquake') }}" class="text-slate-400 text-decoration-none hover-white">Earthquake Drill</a></li>
+                        <li><a href="{{ url_for('disaster_detail', slug='flood') }}" class="text-slate-400 text-decoration-none hover-white">Flood Safety</a></li>
+                        <li><a href="{{ url_for('disaster_detail', slug='cyclone') }}" class="text-slate-400 text-decoration-none hover-white">Cyclone Defense</a></li>
+                        <li><a href="{{ url_for('disaster_detail', slug='tsunami') }}" class="text-slate-400 text-decoration-none hover-white">Tsunami Incline</a></li>
+                        <li><a href="{{ url_for('disaster_detail', slug='fire') }}" class="text-slate-400 text-decoration-none hover-white">Fire Evacuation</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-6">
+                    <h6 class="text-white fw-bold text-uppercase small mb-3">Preparedness Tools</h6>
+                    <ul class="list-unstyled small space-y-2">
+                        <li><a href="{{ url_for('assessment') }}" class="text-slate-400 text-decoration-none hover-white">Preparedness Score Quiz</a></li>
+                        <li><a href="{{ url_for('simulation') }}" class="text-slate-400 text-decoration-none hover-white">What-If Crisis Simulation</a></li>
+                        <li><a href="{{ url_for('checklist') }}" class="text-slate-400 text-decoration-none hover-white">72-Hour Survival Go-Bag</a></li>
+                        <li><a href="{{ url_for('alerts') }}" class="text-slate-400 text-decoration-none hover-white">NDMA SACHET Live Alerts</a></li>
+                        <li><a href="{{ url_for('emergency_contacts') }}" class="text-slate-400 text-decoration-none hover-white">Verified 112 Directory</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3">
+                    <h6 class="text-white fw-bold text-uppercase small mb-3">Official Authorities</h6>
+                    <div class="small text-slate-400 mb-2">
+                        Safety guidance referenced from official disaster response agencies:
+                    </div>
+                    <ul class="list-unstyled small">
+                        <li><a href="https://ndma.gov.in" target="_blank" rel="noopener" class="text-info text-decoration-none"><i class="bi bi-box-arrow-up-right me-1"></i> NDMA (India)</a></li>
+                        <li><a href="https://sachet.ndma.gov.in" target="_blank" rel="noopener" class="text-info text-decoration-none"><i class="bi bi-box-arrow-up-right me-1"></i> SACHET Alert Portal</a></li>
+                        <li><a href="https://ready.gov" target="_blank" rel="noopener" class="text-info text-decoration-none"><i class="bi bi-box-arrow-up-right me-1"></i> Ready.gov (FEMA)</a></li>
+                        <li><a href="https://www.redcross.org" target="_blank" rel="noopener" class="text-info text-decoration-none"><i class="bi bi-box-arrow-up-right me-1"></i> International Red Cross</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-4 border-top border-secondary text-xs text-slate-500 d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+                <div>
+                    ResilienceHub Civic Disaster Preparedness & Rapid Response Portal.
+                </div>
+                <div class="text-nowrap">
+                    © {{ current_year }} ResilienceHub.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL: EMERGENCY SOS TOOLKIT -->
+    <div class="modal fade" id="sosModal" tabindex="-1" aria-labelledby="sosModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-white border-danger border-2 text-dark shadow-lg">
+                <div class="modal-header border-bottom">
+                    <h5 class="modal-title text-danger fw-bold d-flex align-items-center gap-2" id="sosModalLabel">
+                        <i class="bi bi-broadcast"></i> EMERGENCY SOS COMMAND
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body space-y-3">
+                    <div class="p-3 rounded bg-light border d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <div class="fw-bold small text-dark">Acoustic Rescue Alarm</div>
+                            <div class="text-xs text-muted">Synthesized audio sweep for search & rescue</div>
+                        </div>
+                        <button id="modalSirenBtn" class="btn btn-sm btn-danger fw-bold" onclick="toggleWebSiren()">
+                            <i class="bi bi-volume-up-fill me-1"></i> <span id="modalSirenText">START SIREN</span>
+                        </button>
+                    </div>
+
+                    <div class="p-3 rounded bg-light border d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <div class="fw-bold small text-dark">GPS Coordinate Beacon</div>
+                            <div class="text-xs text-muted" id="modalGpsDisplay">Satellite fix for rescue dispatch</div>
+                        </div>
+                        <button class="btn btn-sm btn-success fw-bold" onclick="acquireModalGps()">
+                            <i class="bi bi-geo-alt-fill me-1"></i> <span id="modalGpsBtnText">LOCATE</span>
+                        </button>
+                    </div>
+
+                    <a href="tel:112" class="btn btn-danger w-100 fw-bold py-2 fs-6 shadow">
+                        <i class="bi bi-telephone-fill me-2"></i> DIAL UNIVERSAL 112 (POLICE / FIRE / AMBULANCE)
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 Bundle JS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+
+    <!-- Chart.js CDN (For Assessment Score Visuals) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Main JS Application Logic -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+    {% block extra_scripts %}{% endblock %}
+
+</body>
+</html>

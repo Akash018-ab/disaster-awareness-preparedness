@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+
+{% block title %}Preparedness Assessment Results | ResilienceHub{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-navy-dark text-white">
+    <div class="container py-3 max-w-4xl">
+        
+        <!-- Results Card -->
+        <div class="card bg-navy-card border-secondary text-white rounded-4 shadow-lg overflow-hidden mb-4">
+            
+            <!-- Result Header -->
+            <div class="p-4 p-md-5 bg-gradient-navy border-bottom border-secondary text-center text-md-start d-flex flex-column flex-md-row justify-content-between align-items-center gap-4">
+                <div>
+                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle text-uppercase fw-bold text-xs mb-2">
+                        Audit Evaluation Report
+                    </span>
+                    <h1 class="fw-black text-white mb-1">Household Preparedness Score</h1>
+                    <p class="text-slate-300 small mb-0">Assessed for: <strong>{{ location }}</strong> • Hazard Scope: <strong>{{ disaster_type|replace('_', ' ')|title }}</strong></p>
+                </div>
+                <div class="text-center bg-navy-dark p-3 rounded-4 border border-secondary shadow-sm min-w-160">
+                    <div class="display-4 fw-black {% if total_score >= 80 %}text-success{% elif total_score >= 50 %}text-warning{% else %}text-danger{% endif %} font-monospace">
+                        {{ total_score }}<span class="fs-4 text-slate-400">/100</span>
+                    </div>
+                    <span class="badge {% if total_score >= 80 %}bg-success{% elif total_score >= 50 %}bg-warning text-dark{% else %}bg-danger{% endif %} text-uppercase fw-bold text-xs">
+                        {{ rating }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="card-body p-4 p-md-5">
+                
+                <!-- Chart.js Visualization Row -->
+                <div class="row g-4 align-items-center mb-5 pb-4 border-bottom border-secondary">
+                    <div class="col-lg-6">
+                        <h5 class="fw-bold text-white mb-3"><i class="bi bi-pie-chart text-danger me-2"></i>Preparedness Dimension Breakdown</h5>
+                        <div class="p-3 bg-navy-dark rounded-4 border border-secondary">
+                            <canvas id="categoryRadarChart" height="260"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <h5 class="fw-bold text-white mb-3"><i class="bi bi-activity text-warning me-2"></i>Readiness Analysis</h5>
+                        
+                        <!-- Strong Areas -->
+                        <div class="mb-3">
+                            <span class="text-xs text-success fw-bold text-uppercase d-flex align-items-center gap-1 mb-1">
+                                <i class="bi bi-check-circle-fill"></i> Strong Defenses Identified:
+                            </span>
+                            {% if strong_areas %}
+                            <ul class="list-unstyled small text-slate-200 space-y-1">
+                                {% for item in strong_areas %}
+                                <li class="p-2 rounded bg-navy-dark border border-secondary mb-1">✔️ {{ item }}</li>
+                                {% endfor %}
+                            </ul>
+                            {% else %}
+                            <div class="text-xs text-slate-400">No major strengths recorded. Urgent prep recommended.</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Weak Areas -->
+                        <div>
+                            <span class="text-xs text-danger fw-bold text-uppercase d-flex align-items-center gap-1 mb-1">
+                                <i class="bi bi-exclamation-triangle-fill"></i> Critical Gaps to Address:
+                            </span>
+                            {% if weak_areas %}
+                            <ul class="list-unstyled small text-slate-200 space-y-1">
+                                {% for item in weak_areas %}
+                                <li class="p-2 rounded bg-navy-dark border border-danger-subtle text-danger mb-1">⚠️ Missing: {{ item }}</li>
+                                {% endfor %}
+                            </ul>
+                            {% else %}
+                            <div class="text-xs text-success">Excellent! No critical gaps detected.</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Personalized Recommendations Checklist -->
+                <div class="mb-5">
+                    <h5 class="fw-bold text-white mb-3"><i class="bi bi-list-check text-info me-2"></i>Personalized Action Plan</h5>
+                    <div class="space-y-2">
+                        {% for rec in recommendations %}
+                        <div class="p-3 rounded-3 bg-navy-dark border border-secondary d-flex align-items-start gap-3 mb-2">
+                            <span class="badge bg-danger text-white rounded-circle p-1.5 mt-0.5"><i class="bi bi-arrow-right"></i></span>
+                            <div class="small text-slate-200">{{ rec }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pt-3 border-top border-secondary">
+                    <div class="small text-slate-400">
+                        Educational metric only; follow local civil defense advisories.
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button onclick="window.print()" class="btn btn-outline-light btn-sm fw-bold">
+                            <i class="bi bi-printer me-1"></i> Print / Save PDF
+                        </button>
+                        <a href="{{ url_for('assessment') }}" class="btn btn-danger btn-sm fw-bold">
+                            <i class="bi bi-arrow-repeat me-1"></i> Retake Assessment
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const ctx = document.getElementById('categoryRadarChart');
+    if (ctx) {
+        new Chart(ctx, {
+            type: 'radar',
+            data: {
+                labels: ['Supplies (Water/Food)', 'Medical & Power', 'Document Protection', 'Evacuation Plan', 'Community Contacts'],
+                datasets: [{
+                    label: 'Your Preparedness (%)',
+                    data: [
+                        {{ cat_scores.supplies }},
+                        {{ cat_scores.medical_power }},
+                        {{ cat_scores.documentation }},
+                        {{ cat_scores.evacuation_plan }},
+                        {{ cat_scores.community_contacts }}
+                    ],
+                    fill: true,
+                    backgroundColor: 'rgba(230, 57, 70, 0.25)',
+                    borderColor: '#E63946',
+                    pointBackgroundColor: '#E63946',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: '#E63946'
+                }]
+            },
+            options: {
+                scales: {
+                    r: {
+                        angleLines: { color: 'rgba(255, 255, 255, 0.1)' },
+                        grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                        pointLabels: {
+                            color: '#cbd5e1',
+                            font: { size: 10, family: 'Plus Jakarta Sans' }
+                        },
+                        ticks: {
+                            backdropColor: 'transparent',
+                            color: '#94a3b8',
+                            stepSize: 20
+                        },
+                        suggestedMin: 0,
+                        suggestedMax: 100
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

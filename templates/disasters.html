@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}9 Disaster Awareness Modules | ResilienceHub{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-navy-dark text-white">
+    <div class="container py-3">
+        <!-- Section Header -->
+        <div class="max-w-3xl mb-5">
+            <span class="badge bg-danger-subtle text-danger border border-danger-subtle text-uppercase fw-bold mb-2">
+                Educational Knowledge Base
+            </span>
+            <h1 class="fw-black text-white">Disaster Awareness & Survival Modules</h1>
+            <p class="text-slate-400 small">
+                Comprehensive safety instructions, causes, warning signs, and official video demonstrations for 9 major natural and human-induced hazards. Referenced from NDMA, FEMA, and International Red Cross standards.
+            </p>
+        </div>
+
+        <!-- 9 Disasters Cards Grid -->
+        <div class="row g-4">
+            {% for d in disasters %}
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100 bg-navy-card border-secondary text-white rounded-4 overflow-hidden shadow-sm hover-shadow transition">
+                    <div class="card-body p-4 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="fs-1">{{ d.icon }}</span>
+                                <span class="badge bg-{{ d.badge_color }} text-uppercase fw-bold text-xs">
+                                    {{ d.name }}
+                                </span>
+                            </div>
+                            <h4 class="fw-bold text-white mb-2">{{ d.name }}</h4>
+                            <p class="small text-slate-400 mb-3">
+                                {{ d.summary }}
+                            </p>
+                            
+                            <!-- Golden Rule Preview -->
+                            <div class="p-2.5 rounded-3 bg-navy-dark border border-secondary text-xs text-warning mb-3">
+                                <strong>Rule:</strong> {{ d.golden_rule.split(':')[1] if ':' in d.golden_rule else d.golden_rule }}
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-top border-secondary d-flex justify-content-between align-items-center">
+                            <a href="{{ url_for('disaster_detail', slug=d.slug) }}" class="btn btn-outline-danger btn-sm fw-bold">
+                                Study Full Protocol
+                            </a>
+                            <a href="https://www.youtube.com/watch?v={{ d.youtube_id }}" target="_blank" rel="noopener" class="btn btn-sm btn-danger text-xs fw-bold d-flex align-items-center gap-1">
+                                <i class="bi bi-play-circle-fill"></i> Video Drill
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

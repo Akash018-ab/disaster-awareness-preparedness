@@ -1,0 +1,17 @@
+# Environment variables & local secrets
+.env
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+
+# Local SQLite database
+disaster_hub.db
+
+# Editor / OS files
+.vscode/
+.DS_Store
+Thumbs.db

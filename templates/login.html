@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}User Login | ResilienceHub{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-navy-dark text-white">
+    <div class="container py-4 max-w-md">
+        
+        <div class="card bg-navy-card border-secondary text-white rounded-4 shadow-lg p-4 p-md-5">
+            <div class="text-center mb-4">
+                <span class="fs-1 text-danger"><i class="bi bi-shield-lock-fill"></i></span>
+                <h3 class="fw-black text-white mt-2">Account Login</h3>
+                <p class="text-slate-400 small">Access your saved preparedness audits and checklist history</p>
+            </div>
+
+            <form action="{{ url_for('login') }}" method="POST" class="space-y-3">
+                <div class="mb-3">
+                    <label class="form-label text-xs fw-bold text-slate-400 text-uppercase">Email Address</label>
+                    <input type="email" name="email" class="form-control bg-navy-dark border-secondary text-white text-sm" placeholder="name@example.com" required>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label text-xs fw-bold text-slate-400 text-uppercase">Password</label>
+                    <input type="password" name="password" class="form-control bg-navy-dark border-secondary text-white text-sm" placeholder="••••••••" required>
+                </div>
+
+                <button type="submit" class="btn btn-danger w-100 fw-bold py-2 shadow-sm mb-3">
+                    Sign In to Account
+                </button>
+            </form>
+
+            <div class="text-center pt-3 border-top border-secondary small text-slate-400">
+                Don't have an account? <a href="{{ url_for('register') }}" class="text-danger fw-bold text-decoration-none">Sign Up</a>
+                <div class="text-xs text-slate-500 mt-2 font-monospace">
+                    Admin Demo: <code>admin@resiliencehub.org</code> / <code>admin123</code>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ disaster.name }} Protocol & Drill | ResilienceHub{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-navy-dark text-white">
+    <div class="container py-3">
+        
+        <!-- Breadcrumb Navigation -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb text-xs">
+                <li class="breadcrumb-item"><a href="{{ url_for('index') }}" class="text-slate-400 text-decoration-none">Home</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('disasters_catalog') }}" class="text-slate-400 text-decoration-none">Disasters</a></li>
+                <li class="breadcrumb-item active text-danger fw-bold" aria-current="page">{{ disaster.name }}</li>
+            </ol>
+        </nav>
+
+        <!-- Disaster Header -->
+        <div class="card bg-navy-card border-secondary rounded-4 overflow-hidden shadow-lg mb-5">
+            <div class="p-4 p-md-5 bg-gradient-navy text-white d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-4 border-bottom border-secondary">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="fs-1 p-3 rounded-4 bg-navy-dark border border-secondary shadow-sm">{{ disaster.icon }}</span>
+                    <div>
+                        <span class="badge bg-{{ disaster.badge_color }} text-uppercase fw-bold text-xs mb-1">Standard Operating Procedure</span>
+                        <h1 class="fw-black text-white mb-1">{{ disaster.name }} Safety Guide</h1>
+                        <p class="text-slate-300 small mb-0 max-w-2xl">{{ disaster.summary }}</p>
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('assessment') }}?hazard={{ disaster.slug }}" class="btn btn-danger fw-bold btn-sm px-3 shadow">
+                        <i class="bi bi-clipboard2-check me-1"></i> Take Readiness Quiz
+                    </a>
+                    <a href="{{ url_for('simulation') }}?hazard={{ disaster.slug }}" class="btn btn-outline-light fw-bold btn-sm px-3">
+                        <i class="bi bi-joystick me-1"></i> What-If Simulation
+                    </a>
+                </div>
+            </div>
+
+            <!-- Golden Rule Callout -->
+            <div class="p-4 bg-amber-subtle text-amber-900 border-bottom border-amber-subtle d-flex align-items-start gap-3">
+                <span class="fs-4 text-warning"><i class="bi bi-exclamation-triangle-fill"></i></span>
+                <div>
+                    <h6 class="fw-bold mb-1 text-dark">{{ disaster.golden_rule }}</h6>
+                    <div class="small text-secondary">Follow this universal instruction first before executing subsequent recovery procedures.</div>
+                </div>
+            </div>
+
+            <div class="card-body p-4 p-md-5">
+                <div class="row g-5">
+                    
+                    <!-- Left: Educational YouTube Drill Video Embed -->
+                    <div class="col-lg-6">
+                        <h5 class="fw-bold text-white mb-3 d-flex align-items-center gap-2">
+                            <i class="bi bi-youtube text-danger fs-4"></i> Official Video Safety Drill
+                        </h5>
+                        <div class="ratio ratio-16x9 rounded-4 overflow-hidden shadow-md border border-secondary mb-3">
+                            <iframe src="https://www.youtube-nocookie.com/embed/{{ disaster.youtube_id }}?rel=0" 
+                                    title="{{ disaster.name }} Drill Demonstration" 
+                                    allowfullscreen 
+                                    loading="lazy">
+                            </iframe>
+                        </div>
+                        <div class="small text-slate-400 bg-navy-dark p-3 rounded-3 border border-secondary">
+                            <i class="bi bi-info-circle text-info me-1"></i> 
+                            Video demonstration courtesy of international and national civil emergency services (Red Cross / FEMA / NDMA).
+                        </div>
+
+                        <!-- Causes & Warning Signs Card -->
+                        <div class="card bg-navy-dark border-secondary p-4 rounded-4 mt-4">
+                            <h6 class="fw-bold text-white mb-3"><i class="bi bi-binoculars me-2 text-warning"></i>Causes & Natural Warning Signs</h6>
+                            <div class="mb-3">
+                                <span class="text-xs text-slate-400 fw-bold text-uppercase d-block mb-1">Common Causes:</span>
+                                <div class="small text-slate-200">{{ disaster.causes }}</div>
+                            </div>
+                            <div>
+                                <span class="text-xs text-slate-400 fw-bold text-uppercase d-block mb-1">Warning Signs (When Applicable):</span>
+                                <div class="small text-slate-200">{{ disaster.warning_signs }}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Before, During, After Standard Operating Steps -->
+                    <div class="col-lg-6">
+                        <h5 class="fw-bold text-white mb-3">
+                            <i class="bi bi-shield-check text-success me-2"></i>Actionable Safety Steps
+                        </h5>
+
+                        <ul class="nav nav-pills mb-4 bg-navy-dark p-1.5 rounded-3 border border-secondary" id="phasePills" role="tablist">
+                            <li class="nav-item flex-fill" role="presentation">
+                                <button class="nav-link active fw-bold text-xs py-2 w-100" id="before-tab" data-bs-toggle="pill" data-bs-target="#beforePhase" type="button" role="tab">
+                                    1. Before (Mitigation)
+                                </button>
+                            </li>
+                            <li class="nav-item flex-fill" role="presentation">
+                                <button class="nav-link fw-bold text-xs py-2 w-100" id="during-tab" data-bs-toggle="pill" data-bs-target="#duringPhase" type="button" role="tab">
+                                    2. During (Survival)
+                                </button>
+                            </li>
+                            <li class="nav-item flex-fill" role="presentation">
+                                <button class="nav-link fw-bold text-xs py-2 w-100" id="after-tab" data-bs-toggle="pill" data-bs-target="#afterPhase" type="button" role="tab">
+                                    3. After (Recovery)
+                                </button>
+                            </li>
+                        </ul>
+
+                        <div class="tab-content" id="phaseTabContent">
+                            <!-- Phase 1: Before -->
+                            <div class="tab-pane fade show active" id="beforePhase" role="tabpanel">
+                                <div class="space-y-3">
+                                    {% for step in sop_steps.before %}
+                                    <div class="p-3 rounded-3 bg-navy-dark border border-secondary mb-2">
+                                        <div class="d-flex align-items-center gap-2 mb-1">
+                                            <span class="badge bg-primary text-uppercase font-monospace">{{ step.verb }}</span>
+                                            <span class="text-xs text-slate-400 font-monospace">Step {{ loop.index }}</span>
+                                        </div>
+                                        <div class="small text-slate-200">{{ step.text }}</div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            <!-- Phase 2: During -->
+                            <div class="tab-pane fade" id="duringPhase" role="tabpanel">
+                                <div class="space-y-3">
+                                    {% for step in sop_steps.during %}
+                                    <div class="p-3 rounded-3 bg-navy-dark border border-danger mb-2">
+                                        <div class="d-flex align-items-center gap-2 mb-1">
+                                            <span class="badge bg-danger text-uppercase font-monospace">{{ step.verb }}</span>
+                                            <span class="text-xs text-danger font-monospace">Immediate Action</span>
+                                        </div>
+                                        <div class="small text-slate-200">{{ step.text }}</div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            <!-- Phase 3: After -->
+                            <div class="tab-pane fade" id="afterPhase" role="tabpanel">
+                                <div class="space-y-3">
+                                    {% for step in sop_steps.after %}
+                                    <div class="p-3 rounded-3 bg-navy-dark border border-secondary mb-2">
+                                        <div class="d-flex align-items-center gap-2 mb-1">
+                                            <span class="badge bg-success text-uppercase font-monospace">{{ step.verb }}</span>
+                                            <span class="text-xs text-slate-400 font-monospace">Recovery Step</span>
+                                        </div>
+                                        <div class="small text-slate-200">{{ step.text }}</div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Fatal Mistakes to Avoid Box -->
+                        <div class="card bg-danger-subtle border-danger text-danger p-3 rounded-4 mt-4">
+                            <h6 class="fw-bold mb-1"><i class="bi bi-x-circle-fill me-2"></i>Common Fatal Mistake to Avoid:</h6>
+                            <div class="small text-dark">{{ sop_steps.mistakes }}</div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+{% endblock %}

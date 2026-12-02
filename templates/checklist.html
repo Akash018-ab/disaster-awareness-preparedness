@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+
+{% block title %}72-Hour Survival "Go-Bag" Checklist | ResilienceHub{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-navy-dark text-white">
+    <div class="container py-3 max-w-4xl">
+        
+        <div class="mb-5 text-center text-md-start">
+            <span class="badge bg-warning-subtle text-warning border border-warning-subtle text-uppercase fw-bold mb-2">
+                Emergency Supply Inventory
+            </span>
+            <h1 class="fw-black text-white">72-Hour "Go-Bag" Survival Kit Builder</h1>
+            <p class="text-slate-400 small max-w-2xl">
+                Following catastrophic events, emergency first responders may take up to 72 hours (3 days) to reach isolated sectors. Assemble your household kit with these verified supplies.
+            </p>
+        </div>
+
+        <div class="row g-4 items-start">
+            
+            <!-- Left: Family Ratio Water Math & Progress -->
+            <div class="col-lg-5">
+                <div class="card bg-navy-card border-secondary text-white rounded-4 p-4 shadow-sm space-y-4 mb-4">
+                    <h5 class="fw-bold text-white mb-2">Household Configuration</h5>
+                    
+                    <!-- Steppers -->
+                    <div class="space-y-2 mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small text-slate-300">Adults:</span>
+                            <div class="btn-group btn-group-sm">
+                                <button type="button" class="btn btn-outline-light" onclick="adjustCount('adults', -1)">-</button>
+                                <span class="btn btn-navy text-white fw-bold px-3" id="adultCount">2</span>
+                                <button type="button" class="btn btn-outline-light" onclick="adjustCount('adults', 1)">+</button>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small text-slate-300">Children:</span>
+                            <div class="btn-group btn-group-sm">
+                                <button type="button" class="btn btn-outline-light" onclick="adjustCount('children', -1)">-</button>
+                                <span class="btn btn-navy text-white fw-bold px-3" id="childCount">1</span>
+                                <button type="button" class="btn btn-outline-light" onclick="adjustCount('children', 1)">+</button>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="small text-slate-300">Pets:</span>
+                            <div class="btn-group btn-group-sm">
+                                <button type="button" class="btn btn-outline-light" onclick="adjustCount('pets', -1)">-</button>
+                                <span class="btn btn-navy text-white fw-bold px-3" id="petCount">0</span>
+                                <button type="button" class="btn btn-outline-light" onclick="adjustCount('pets', 1)">+</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Water Calculation Output -->
+                    <div class="p-3 rounded-3 bg-primary-subtle border border-primary-subtle text-primary small">
+                        <strong>💧 Potable Water Requirement:</strong>
+                        <div class="fs-5 fw-black font-monospace mt-1" id="calculatedWater">9 Gallons (34 Liters)</div>
+                        <div class="text-xs opacity-75">1 gal/person/day for 3 days minimum.</div>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="pt-2 border-top border-secondary">
+                        <div class="d-flex justify-content-between small fw-bold mb-1">
+                            <span>Kit Completion:</span>
+                            <span id="packPercentText" class="text-warning">0%</span>
+                        </div>
+                        <div class="progress bg-navy-dark" style="height: 10px;">
+                            <div id="packProgressBar" class="progress-bar bg-success" role="progressbar" style="width: 0%"></div>
+                        </div>
+                        <div class="text-xs text-slate-400 mt-2" id="packSummary">0 of 12 items packed</div>
+                    </div>
+
+                    <button onclick="window.print()" class="btn btn-outline-light btn-sm w-100 fw-bold mt-3">
+                        <i class="bi bi-printer me-1"></i> Print Packing List
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right: Interactive Checklist Cards -->
+            <div class="col-lg-7">
+                <div class="card bg-navy-card border-secondary text-white rounded-4 p-4 shadow-sm">
+                    <h5 class="fw-bold text-white mb-3">Essential Supplies Checklist</h5>
+                    
+                    <div class="space-y-2" id="checklistContainer">
+                        <!-- Items populated via JS -->
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const CHECKLIST_DATA = [
+    { id: 'c_water', name: 'Potable Drinking Water (1 gal/person/day)', pri: 'CRITICAL', cat: 'water' },
+    { id: 'c_food', name: '3-Day Non-Perishable Canned Food & Energy Bars', pri: 'CRITICAL', cat: 'food' },
+    { id: 'c_canopener', name: 'Manual Hand Can Opener & Utensils', pri: 'HIGH', cat: 'food' },
+    { id: 'c_firstaid', name: 'Trauma First Aid Kit (tourniquet, gauze, antiseptic)', pri: 'CRITICAL', cat: 'med' },
+    { id: 'c_meds', name: '7-Day Supply of Essential Prescription Medicines', pri: 'CRITICAL', cat: 'med' },
+    { id: 'c_radio', name: 'Emergency Hand-Crank / Battery NOAA Radio', pri: 'HIGH', cat: 'power' },
+    { id: 'c_light', name: 'Waterproof LED Flashlight + Extra Batteries', pri: 'HIGH', cat: 'power' },
+    { id: 'c_powerbank', name: '20,000mAh Power Bank with Charging Cables', pri: 'HIGH', cat: 'power' },
+    { id: 'c_whistle', name: '120dB Pealess Rescue Whistle (Search Signal)', pri: 'HIGH', cat: 'tools' },
+    { id: 'c_masks', name: 'N95 Particulate Smoke & Dust Respirators', pri: 'HIGH', cat: 'tools' },
+    { id: 'c_blanket', name: 'Mylar Foil Thermal Space Blankets', pri: 'MEDIUM', cat: 'tools' },
+    { id: 'c_docs', name: 'Waterproof Pouch with IDs, Deeds & Cash in Small Bills', pri: 'CRITICAL', cat: 'docs' }
+];
+
+let family = { adults: 2, children: 1, pets: 0 };
+let checkedMap = {};
+
+function adjustCount(type, delta) {
+    family[type] = Math.max(0, family[type] + delta);
+    if (type === 'adults' && family.adults < 1) family.adults = 1;
+    document.getElementById('adultCount').textContent = family.adults;
+    document.getElementById('childCount').textContent = family.children;
+    document.getElementById('petCount').textContent = family.pets;
+
+    const people = family.adults + family.children;
+    const gal = (people * 3) + (family.pets * 1.5);
+    document.getElementById('calculatedWater').textContent = `${gal} Gallons (${Math.round(gal * 3.785)} Liters)`;
+}
+
+function renderChecklist() {
+    const container = document.getElementById('checklistContainer');
+    container.innerHTML = CHECKLIST_DATA.map(item => {
+        const isDone = !!checkedMap[item.id];
+        return `
+            <label class="d-flex justify-content-between align-items-center p-2.5 rounded-3 bg-navy-dark border border-secondary mb-2 cursor-pointer ${isDone ? 'opacity-50 text-decoration-line-through' : ''}">
+                <div class="d-flex align-items-center gap-2.5">
+                    <input type="checkbox" class="form-check-input" ${isDone ? 'checked' : ''} onchange="toggleItem('${item.id}', this.checked)">
+                    <span class="small fw-medium">${item.name}</span>
+                </div>
+                <span class="badge ${item.pri === 'CRITICAL' ? 'bg-danger' : (item.pri === 'HIGH' ? 'bg-warning text-dark' : 'bg-secondary')} text-xs">
+                    ${item.pri}
+                </span>
+            </label>
+        `;
+    }).join("");
+
+    updateScore();
+}
+
+function toggleItem(id, state) {
+    checkedMap[id] = state;
+    localStorage.setItem('resiliencehub_go_bag', JSON.stringify(checkedMap));
+    renderChecklist();
+}
+
+function updateScore() {
+    const packed = Object.values(checkedMap).filter(Boolean).length;
+    const pct = Math.round((packed / CHECKLIST_DATA.length) * 100);
+    document.getElementById('packPercentText').textContent = `${pct}%`;
+    document.getElementById('packProgressBar').style.width = `${pct}%`;
+    document.getElementById('packSummary').textContent = `${packed} of ${CHECKLIST_DATA.length} items packed`;
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    try {
+        const saved = localStorage.getItem('resiliencehub_go_bag');
+        if (saved) checkedMap = JSON.parse(saved);
+    } catch(e){}
+    renderChecklist();
+});
+</script>
+{% endblock %}

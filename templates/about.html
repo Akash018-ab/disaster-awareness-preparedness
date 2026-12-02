@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}About Mini Project | ResilienceHub{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-navy-dark text-white">
+    <div class="container py-3 max-w-4xl">
+        
+        <div class="card bg-navy-card border-secondary text-white rounded-4 shadow-lg p-4 p-md-5 mb-4">
+            <span class="badge bg-danger-subtle text-danger border border-danger-subtle text-uppercase fw-bold text-xs mb-2">
+                College Mini-Project Documentation
+            </span>
+            <h1 class="fw-black text-white mb-2">Project: Awareness & Preparedness Towards Disaster Management</h1>
+            <p class="text-slate-400 small mb-4">
+                Developed as a full-stack, responsive, and functional real-world disaster risk mitigation portal.
+            </p>
+
+            <div class="space-y-4 text-slate-300 small">
+                <div>
+                    <h5 class="fw-bold text-white mb-1"><i class="bi bi-bullseye text-danger me-2"></i>Project Abstract & Objective</h5>
+                    <p class="leading-relaxed">
+                        Natural and human-induced catastrophes (earthquakes, cyclones, floods, tsunamis, landslides) strike with little to no advance notice. The primary objective of this project is to build an accessible civic platform that empowers citizens with actionable <strong>Before, During, and After</strong> standard operating procedures, simulates high-stress crisis scenarios, calculates an algorithm-driven household preparedness score, and functions seamlessly even during post-disaster power and internet blackouts via an offline-capable Progressive Web App (PWA) architecture.
+                    </p>
+                </div>
+
+                <div class="row g-4 pt-2">
+                    <div class="col-md-6">
+                        <div class="p-3 rounded-3 bg-navy-dark border border-secondary h-100">
+                            <h6 class="fw-bold text-white mb-2"><i class="bi bi-stack text-warning me-2"></i>Technology Stack</h6>
+                            <ul class="list-unstyled space-y-1 text-xs">
+                                <li><strong>Frontend:</strong> HTML5, CSS3, JavaScript (ES6+), Bootstrap 5</li>
+                                <li><strong>Backend:</strong> Python 3 with Flask</li>
+                                <li><strong>Database:</strong> MySQL (with Auto SQLite Fallback)</li>
+                                <li><strong>Visualization:</strong> Chart.js (Radar & Bar Scoring)</li>
+                                <li><strong>Mapping:</strong> Leaflet.js with OpenStreetMap</li>
+                                <li><strong>Offline PWA:</strong> Service Worker & IndexedDB Database</li>
+                                <li><strong>Multimedia:</strong> Verified YouTube Safety Drill Video Embeds</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="p-3 rounded-3 bg-navy-dark border border-secondary h-100">
+                            <h6 class="fw-bold text-white mb-2"><i class="bi bi-check2-circle text-success me-2"></i>Key Deliverables</h6>
+                            <ul class="list-unstyled space-y-1 text-xs">
+                                <li>✔️ 9 Comprehensive Hazard Modules with Video Drills</li>
+                                <li>✔️ 10-Dimension Preparedness Scoring Engine (0-100)</li>
+                                <li>✔️ What-If Decision Dilemma Simulator</li>
+                                <li>✔️ Interactive 72-Hour Survival Go-Bag Calculator</li>
+                                <li>✔️ Official NDMA SACHET Style Alert Feed</li>
+                                <li>✔️ Emergency SOS Web Audio Siren & GPS Beacon</li>
+                                <li>✔️ User & Admin Management Consoles</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-3">
+                    <h5 class="fw-bold text-white mb-1"><i class="bi bi-diagram-3 text-info me-2"></i>System Architecture</h5>
+                    <p class="text-slate-400">
+                        The architecture adopts a modular MVC pattern. Flask handles request dispatching, session state, and password hashing (`werkzeug.security`). The database layer abstracts MySQL and SQLite through unified parameter-binding wrappers, ensuring that evaluators can run the project on any computer with zero configuration headaches.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+{% endblock %}

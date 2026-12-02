@@ -1,0 +1,242 @@
+/**
+ * ResilienceHub - Modern Emergency Theme Stylesheet
+ * Color Palette: Dark Navy (#0B132B, #1C2541), Alert Red (#E63946), Amber (#F59E0B), Emerald (#10B981)
+ */
+
+:root {
+    --bg-navy-dark: #ffffff;
+    --bg-navy: #ffffff;
+    --bg-navy-card: #ffffff;
+    --bg-navy-surface: #f8fafc;
+    --border-color: #e2e8f0;
+    --accent-red: #E63946;
+    --accent-amber: #F59E0B;
+    --accent-emerald: #10B981;
+    --accent-blue: #3A86FF;
+    --text-white: #0f172a;
+    --text-slate-300: #334155;
+    --text-slate-400: #475569;
+    --text-slate-500: #64748b;
+}
+
+body {
+    background-color: #ffffff !important;
+    color: #0f172a;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.6;
+}
+
+.card, .table, .modal-content {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+}
+
+.table > :not(caption) > * > * {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    border-bottom-color: #e2e8f0 !important;
+}
+
+/* White-theme overrides for Bootstrap utility classes used in templates */
+.text-white { color: #0f172a !important; }
+.top-advisory-bar, .top-advisory-bar .text-white, .bg-danger, .bg-danger.text-white, .btn-danger, .btn-danger.text-white, .avatar-circle.text-white {
+    color: #ffffff !important;
+}
+.navbar-dark {
+    background-color: #ffffff !important;
+}
+.navbar-dark .navbar-toggler {
+    border-color: #cbd5e1 !important;
+}
+.navbar-dark .navbar-toggler-icon {
+    filter: invert(1);
+}
+.navbar-dark .navbar-nav .nav-link {
+    color: #334155 !important;
+}
+.navbar-dark .navbar-nav .nav-link:hover,
+.navbar-dark .navbar-nav .nav-link.active {
+    color: #0f172a !important;
+}
+.btn-outline-light {
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+}
+.btn-outline-light:hover {
+    background-color: #f1f5f9 !important;
+    color: #0f172a !important;
+}
+.table-dark {
+    --bs-table-bg: #ffffff;
+    --bs-table-color: #0f172a;
+    --bs-table-border-color: #e2e8f0;
+    --bs-table-hover-bg: #f8fafc;
+    --bs-table-hover-color: #0f172a;
+}
+.text-slate-300 { color: #334155 !important; }
+.text-slate-400 { color: #475569 !important; }
+.text-slate-500 { color: #64748b !important; }
+.form-control.bg-navy-dark {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+}
+.modal-content .btn-close-white {
+    filter: none !important;
+}
+
+/* Custom Backgrounds */
+.bg-navy-dark { background-color: var(--bg-navy-dark) !important; }
+.bg-navy { background-color: var(--bg-navy) !important; }
+.bg-navy-card { background-color: var(--bg-navy-card) !important; }
+.bg-navy-surface { background-color: var(--bg-navy-surface) !important; }
+.border-secondary { border-color: var(--border-color) !important; }
+
+/* Gradient backgrounds */
+.bg-gradient-navy {
+    background: linear-gradient(135deg, #0B132B 0%, #162244 100%);
+}
+.bg-gradient-danger {
+    background: linear-gradient(135deg, #E63946 0%, #B91C1C 100%);
+}
+.text-gradient-danger {
+    background: linear-gradient(90deg, #FF6B6B 0%, #FFA07A 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Top Advisory Bar */
+.top-advisory-bar {
+    background: linear-gradient(90deg, #991B1B 0%, #D97706 100%);
+    font-size: 0.8rem;
+}
+
+/* Brand Shield */
+.brand-shield {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #E63946, #D97706);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.brand-name {
+    font-size: 1.2rem;
+    color: var(--text-white);
+    letter-spacing: -0.02em;
+}
+
+/* Nav links */
+.navbar-dark .navbar-nav .nav-link {
+    color: var(--text-slate-300);
+    transition: color 0.15s ease;
+    padding: 0.5rem 0.75rem;
+}
+.navbar-dark .navbar-nav .nav-link:hover,
+.navbar-dark .navbar-nav .nav-link.active {
+    color: var(--text-white);
+}
+
+/* Pulse animation for live badge */
+.pulse-badge {
+    animation: badge-pulse 2s infinite ease-in-out;
+}
+@keyframes badge-pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+    100% { transform: scale(1); }
+}
+
+.pulse-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--accent-red);
+    display: inline-block;
+    box-shadow: 0 0 8px var(--accent-red);
+}
+
+/* Action Icon */
+.action-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+}
+
+/* Phase Number Circle */
+.phase-number {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+/* Hover effects */
+.hover-shadow:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.4) !important;
+}
+.transition {
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.hover-white:hover {
+    color: #FFFFFF !important;
+}
+
+.hover-border:hover {
+    border-color: #E63946 !important;
+}
+
+/* Avatar Circle */
+.avatar-circle {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Helpers */
+.text-xs { font-size: 0.75rem !important; }
+.text-sm { font-size: 0.875rem !important; }
+.min-w-160 { min-width: 160px; }
+.max-w-md { max-width: 480px; margin-left: auto; margin-right: auto; }
+.max-w-2xl { max-width: 672px; }
+.max-w-3xl { max-width: 768px; margin-left: auto; margin-right: auto; }
+.max-w-4xl { max-width: 896px; margin-left: auto; margin-right: auto; }
+.max-w-5xl { max-width: 1024px; margin-left: auto; margin-right: auto; }
+
+.line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.cursor-pointer { cursor: pointer; }
+
+/* Print styling */
+@media print {
+    .navbar, .top-advisory-bar, footer, .btn, #sosModal {
+        display: none !important;
+    }
+    body {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+    }
+    .card {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+        border: 1px solid #CCCCCC !important;
+    }
+}

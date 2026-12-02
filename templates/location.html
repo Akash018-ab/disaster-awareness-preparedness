@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block title %}Location-Based Hazard Guidance & Map | ResilienceHub{% endblock %}
+
+{% block extra_head %}
+<!-- Leaflet CSS CDN -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-navy-dark text-white">
+    <div class="container py-3 max-w-4xl">
+        
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4">
+            <div>
+                <span class="badge bg-danger-subtle text-danger border border-danger-subtle text-uppercase fw-bold mb-2">
+                    Geographic Situation Awareness
+                </span>
+                <h1 class="fw-black text-white">Location Hazard Profile & Map</h1>
+                <p class="text-slate-400 small mb-0">
+                    Acquire your device's geolocation to inspect regional hazard vulnerabilities and identify nearby civil defense shelters.
+                </p>
+            </div>
+            <button onclick="detectUserLocation()" class="btn btn-sm btn-success fw-bold mt-3 mt-md-0 d-flex align-items-center gap-1 shadow-sm">
+                <i class="bi bi-crosshair"></i> Auto-Detect My Location
+            </button>
+        </div>
+
+        <!-- Location Status Card -->
+        <div id="locStatusCard" class="card bg-navy-card border-secondary text-white rounded-4 p-4 shadow-sm mb-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-xs text-slate-400 fw-bold text-uppercase d-block mb-1">Active Monitoring Sector:</span>
+                    <h5 class="fw-bold text-white mb-0" id="locCityText">Default Sector: New Delhi, India</h5>
+                </div>
+                <span class="badge bg-navy-dark text-emerald font-monospace border border-secondary" id="locCoordsText">
+                    Lat: 28.6139, Lng: 77.2090
+                </span>
+            </div>
+        </div>
+
+        <!-- Leaflet Map Card -->
+        <div class="card bg-navy-card border-secondary rounded-4 overflow-hidden shadow-lg p-2 mb-4">
+            <div id="locationMap" style="height: 420px; border-radius: 12px;"></div>
+        </div>
+
+        <!-- Regional Preparedness Resources Card -->
+        <div class="card bg-navy-card border-secondary text-white rounded-4 p-4 shadow-sm">
+            <h5 class="fw-bold text-white mb-3"><i class="bi bi-shield-check text-success me-2"></i>Official District & State Disaster Nodes</h5>
+            <div class="row g-3 small">
+                <div class="col-md-4">
+                    <div class="p-3 rounded-3 bg-navy-dark border border-secondary">
+                        <strong class="d-block text-white mb-1">State SDRF Control:</strong>
+                        <span class="text-slate-400">1070 (Toll-Free Control Room)</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3 rounded-3 bg-navy-dark border border-secondary">
+                        <strong class="d-block text-white mb-1">District Magistrate (DM) Cell:</strong>
+                        <span class="text-slate-400">1077 (District Collectorate)</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3 rounded-3 bg-navy-dark border border-secondary">
+                        <strong class="d-block text-white mb-1">Central Flood Forecast:</strong>
+                        <span class="text-slate-400">cwc.gov.in / NDMA Node</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<!-- Leaflet JS CDN -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+let locMap = null;
+let locMarker = null;
+
+document.addEventListener("DOMContentLoaded", function() {
+    // Default Delhi coordinates
+    locMap = L.map('locationMap', { scrollWheelZoom: false }).setView([28.6139, 77.2090], 11);
+
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+        maxZoom: 18
+    }).addTo(locMap);
+
+    locMarker = L.marker([28.6139, 77.2090]).addTo(locMap)
+        .bindPopup("<b>Active Sector: New Delhi</b><br>Seismic Zone IV. Flood watch on Yamuna basin.").openPopup();
+});
+
+function detectUserLocation() {
+    if (!navigator.geolocation) {
+        alert("Geolocation is not supported by your browser.");
+        return;
+    }
+
+    document.getElementById('locCityText').textContent = "Acquiring GPS fix from satellite...";
+
+    navigator.geolocation.getCurrentPosition(
+        function(pos) {
+            const lat = pos.coords.latitude;
+            const lng = pos.coords.longitude;
+            const acc = Math.round(pos.coords.accuracy);
+
+            document.getElementById('locCityText').textContent = "Current Detected Position";
+            document.getElementById('locCoordsText').textContent = `Lat: ${lat.toFixed(4)}, Lng: ${lng.toFixed(4)} (±${acc}m)`;
+
+            locMap.flyTo([lat, lng], 14, { animate: true, duration: 1.5 });
+            locMarker.setLatLng([lat, lng])
+                .setPopupContent(`<b>Your Device Location</b><br>Accuracy: ±${acc}m<br>Local ERSS Node: Dial 112`)
+                .openPopup();
+        },
+        function(err) {
+            alert("Location access denied or unavailable: " + err.message);
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+    );
+}
+</script>
+{% endblock %}

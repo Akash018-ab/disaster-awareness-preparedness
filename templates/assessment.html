@@ -1,0 +1,225 @@
+{% extends 'base.html' %}
+
+{% block title %}Disaster Preparedness Assessment Questionnaire | ResilienceHub{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-navy-dark text-white">
+    <div class="container py-3 max-w-4xl">
+        
+        <div class="mb-5 text-center text-md-start">
+            <span class="badge bg-danger-subtle text-danger border border-danger-subtle text-uppercase fw-bold mb-2">
+                Algorithm-Driven Risk Audit
+            </span>
+            <h1 class="fw-black text-white">Disaster Preparedness Assessment</h1>
+            <p class="text-slate-400 small max-w-2xl">
+                Answer these 10 practical questions regarding your household reserves, emergency first aid, power backups, and evacuation planning. Our scoring algorithm calculates a rating out of 100 and generates custom recommendations.
+            </p>
+        </div>
+
+        <form action="{{ url_for('assessment') }}" method="POST" class="card bg-navy-card border-secondary text-white rounded-4 shadow-lg p-4 p-md-5">
+            
+            <!-- Section 1: User Context -->
+            <div class="row g-3 mb-4 pb-4 border-bottom border-secondary">
+                <div class="col-md-6">
+                    <label class="form-label text-xs fw-bold text-slate-400 text-uppercase">Your City / District</label>
+                    <input type="text" name="location" class="form-control bg-navy-dark border-secondary text-white text-sm" placeholder="e.g. Mumbai, Chennai, Delhi NCR" required value="{% if current_user %}{{ current_user.city }}{% endif %}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label text-xs fw-bold text-slate-400 text-uppercase">Target Disaster to Assess</label>
+                    <select name="disaster_type" class="form-select bg-navy-dark border-secondary text-white text-sm">
+                        <option value="all_hazards" selected>All Major Hazards (Universal)</option>
+                        {% for d in disasters %}
+                        <option value="{{ d.slug }}">{{ d.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <!-- 10 Questions -->
+            <div class="space-y-4">
+                
+                <!-- Q1: Water -->
+                <div class="p-3.5 rounded-3 bg-navy-dark border border-secondary mb-3">
+                    <label class="fw-bold small d-block mb-2">1. Emergency Drinking Water Supply:</label>
+                    <div class="form-check mb-1">
+                        <input class="form-check-input" type="radio" name="q_water" value="1" id="w1" required>
+                        <label class="form-check-label text-xs text-slate-300" for="w1">We store at least 1 gallon (4 liters) per person per day for at least 3 days (9-12 gallons for a family).</label>
+                    </div>
+                    <div class="form-check mb-1">
+                        <input class="form-check-input" type="radio" name="q_water" value="0.5" id="w2">
+                        <label class="form-check-label text-xs text-slate-300" for="w2">We have a couple of bottled water packs (approx. 1-day reserve).</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="q_water" value="0" id="w3">
+                        <label class="form-check-label text-xs text-slate-300" for="w3">No dedicated emergency water stored; rely completely on municipal tap water.</label>
+                    </div>
+                </div>
+
+                <!-- Q2: Non-Perishable Food -->
+                <div class="p-3.5 rounded-3 bg-navy-dark border border-secondary mb-3">
+                    <label class="fw-bold small d-block mb-2">2. Non-Perishable Food Reserves:</label>
+                    <div class="form-check mb-1">
+                        <input class="form-check-input" type="radio" name="q_food" value="1" id="f1" required>
+                        <label class="form-check-label text-xs text-slate-300" for="f1">At least 3-day supply of canned goods, energy bars, and a manual hand can opener.</label>
+                    </div>
+                    <div class="form-check mb-1">
+                        <input class="form-check-input" type="radio" name="q_food" value="0.5" id="f2">
+                        <label class="form-check-label text-xs text-slate-300" for="f2">Some dry grains and snacks, but requires stove cooking/power.</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="q_food" value="0" id="f3">
+                        <label class="form-check-label text-xs text-slate-300" for="f3">No emergency food; groceries purchased daily.</label>
+                    </div>
+                </div>
+
+                <!-- Q3: First Aid Kit -->
+                <div class="p-3.5 rounded-3 bg-navy-dark border border-secondary mb-3">
+                    <label class="fw-bold small d-block mb-2">3. First Aid Supplies & Essential Prescriptions:</label>
+                    <div class="form-check mb-1">
+                        <input class="form-check-input" type="radio" name="q_firstaid" value="1" id="fa1" required>
+                        <label class="form-check-label text-xs text-slate-300" for="fa1">Comprehensive first aid kit with tourniquet, antiseptics, bandages, and 7-day reserve of prescription meds.</label>
+                    </div>
+                    <div class="form-check mb-1">
+                        <input class="form-check-input" type="radio" name="q_firstaid" value="0.5" id="fa2">
+                        <label class="form-check-label text-xs text-slate-300" for="fa2">Basic adhesive bandages and pain relievers; no dedicated emergency trauma kit.</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="q_firstaid" value="0" id="fa3">
+                        <label class="form-check-label text-xs text-slate-300" for="fa3">No first aid supplies stocked.</label>
+                    </div>
+                </div>
+
+                <!-- Q4: Emergency Power & Lighting -->
+                <div class="p-3.5 rounded-3 bg-navy-dark border border-secondary mb-3">
+                    <label class="fw-bold small d-block mb-2">4. Flashlight & Backup Power:</label>
+                    <div class="form-check mb-1">
+                        <input class="form-check-input" type="radio" name="q_power" value="1" id="p1" required>
+                        <label class="form-check-label text-xs text-slate-300" for="p1">Dedicated LED flashlights + extra batteries, and charged high-capacity power banks (20,000mAh+).</label>
+                    </div>
+                    <div class="form-check mb-1">
+                        <input class="form-check-input" type="radio" name="q_power" value="0.5" id="p2">
+                        <label class="form-check-label text-xs text-slate-300" for="p2">We rely on our smartphone flashlight or candles (which pose fire hazards).</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="q_power" value="0" id="p3">
+                        <label class="form-check-label text-xs text-slate-300" for="p3">No backup lighting or battery reserves.</label>
+                    </div>
+                </div>
+
+                <!-- Q5: Important Document Protection -->
+                <div class="p-3.5 rounded-3 bg-navy-dark border border-secondary mb-3">
+                    <label class="fw-bold small d-block mb-2">5. Important Documents Protection:</label>
+                    <div class="form-check mb-1">
+                        <input class="form-check-input" type="radio" name="q_docs" value="1" id="d1" required>
+                        <label class="form-check-label text-xs text-slate-300" for="d1">Passports, property deeds, insurance policies, and IDs are stored in a portable waterproof/fireproof pouch.</label>
+                    </div>
+                    <div class="form-check mb-1">
+                        <input class="form-check-input" type="radio" name="q_docs" value="0.5" id="d2">
+                        <label class="form-check-label text-xs text-slate-300" for="d2">Scanned copies saved on phone/cloud, but physical copies are scattered.</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="q_docs" value="0" id="d3">
+                        <label class="form-check-label text-xs text-slate-300" for="d3">Documents in ordinary wooden drawers with zero flood/fire protection.</label>
+                    </div>
+                </div>
+
+                <!-- Q6: Family Communication Plan -->
+                <div class="p-3.5 rounded-3 bg-navy-dark border border-secondary mb-3">
+                    <label class="fw-bold small d-block mb-2">6. Family Disaster Communication Plan:</label>
+                    <div class="form-check mb-1">
+                        <input class="form-check-input" type="radio" name="q_plan" value="1" id="pl1" required>
+                        <label class="form-check-label text-xs text-slate-300" for="pl1">All family members know our out-of-town relative check-in contact when local cell towers get overloaded.</label>
+                    </div>
+                    <div class="form-check mb-1">
+                        <input class="form-check-input" type="radio" name="q_plan" value="0.5" id="pl2">
+                        <label class="form-check-label text-xs text-slate-300" for="pl2">We have discussed emergencies verbally, but have no designated out-of-area contact point.</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="q_plan" value="0" id="pl3">
+                        <label class="form-check-label text-xs text-slate-300" for="pl3">No communication plan established.</label>
+                    </div>
+                </div>
+
+                <!-- Q7: Designated Meeting Locations -->
+                <div class="p-3.5 rounded-3 bg-navy-dark border border-secondary mb-3">
+                    <label class="fw-bold small d-block mb-2">7. Predetermined Meeting Rendezvous Points:</label>
+                    <div class="form-check mb-1">
+                        <input class="form-check-input" type="radio" name="q_meeting" value="1" id="m1" required>
+                        <label class="form-check-label text-xs text-slate-300" for="m1">We have two specific meeting points: one right outside the home, and one regional point (e.g. library/park).</label>
+                    </div>
+                    <div class="form-check mb-1">
+                        <input class="form-check-input" type="radio" name="q_meeting" value="0.5" id="m2">
+                        <label class="form-check-label text-xs text-slate-300" for="m2">We know a place nearby, but haven't agreed on a secondary out-of-neighborhood location.</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="q_meeting" value="0" id="m3">
+                        <label class="form-check-label text-xs text-slate-300" for="m3">No meeting points established.</label>
+                    </div>
+                </div>
+
+                <!-- Q8: Utility Shutoffs -->
+                <div class="p-3.5 rounded-3 bg-navy-dark border border-secondary mb-3">
+                    <label class="fw-bold small d-block mb-2">8. Knowledge of Home Utility Shutoffs (Gas / Electric / Water):</label>
+                    <div class="form-check mb-1">
+                        <input class="form-check-input" type="radio" name="q_contacts" value="1" id="u1" required>
+                        <label class="form-check-label text-xs text-slate-300" for="u1">Every adult knows how to shut off main gas valves, electrical breakers, and water mains in an emergency.</label>
+                    </div>
+                    <div class="form-check mb-1">
+                        <input class="form-check-input" type="radio" name="q_contacts" value="0.5" id="u2">
+                        <label class="form-check-label text-xs text-slate-300" for="u2">Only one person in the house knows where the main breakers/valves are located.</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="q_contacts" value="0" id="u3">
+                        <label class="form-check-label text-xs text-slate-300" for="u3">Nobody knows where the main gas or water valves are situated.</label>
+                    </div>
+                </div>
+
+                <!-- Q9: Hazard-Specific Reflexes -->
+                <div class="p-3.5 rounded-3 bg-navy-dark border border-secondary mb-3">
+                    <label class="fw-bold small d-block mb-2">9. Hazard Drill Practice (Earthquake Drop-Cover-Hold / Fire Exit):</label>
+                    <div class="form-check mb-1">
+                        <input class="form-check-input" type="radio" name="q_drills" value="1" id="dr1" required>
+                        <label class="form-check-label text-xs text-slate-300" for="dr1">Our household has practiced a disaster drill within the past 12 months.</label>
+                    </div>
+                    <div class="form-check mb-1">
+                        <input class="form-check-input" type="radio" name="q_drills" value="0.5" id="dr2">
+                        <label class="form-check-label text-xs text-slate-300" for="dr2">We know the rules theoretically from school/work, but haven't rehearsed at home.</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="q_drills" value="0" id="dr3">
+                        <label class="form-check-label text-xs text-slate-300" for="dr3">Never practiced any disaster drills.</label>
+                    </div>
+                </div>
+
+                <!-- Q10: Special Needs & Accessibility -->
+                <div class="p-3.5 rounded-3 bg-navy-dark border border-secondary mb-4">
+                    <label class="fw-bold small d-block mb-2">10. Special Needs, Infants, Elderly, or Pets Plan:</label>
+                    <div class="form-check mb-1">
+                        <input class="form-check-input" type="radio" name="q_special" value="1" id="sp1" required>
+                        <label class="form-check-label text-xs text-slate-300" for="sp1">We have supplies, mobility aids, extra baby formula, and pet food packed in our Go-Bag.</label>
+                    </div>
+                    <div class="form-check mb-1">
+                        <input class="form-check-input" type="radio" name="q_special" value="0.5" id="sp2">
+                        <label class="form-check-label text-xs text-slate-300" for="sp2">We have no dependents requiring specialized supplies.</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="q_special" value="0" id="sp3">
+                        <label class="form-check-label text-xs text-slate-300" for="sp3">We have infants/elderly members but zero emergency reserve items packed.</label>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Submit Button -->
+            <div class="d-flex justify-content-between align-items-center pt-3 border-top border-secondary">
+                <span class="text-xs text-slate-400">Score algorithm conforms to NDMA/FEMA readiness criteria.</span>
+                <button type="submit" class="btn btn-danger btn-lg fw-bold px-4 shadow">
+                    Calculate Preparedness Score <i class="bi bi-arrow-right ms-1"></i>
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+</section>
+{% endblock %}

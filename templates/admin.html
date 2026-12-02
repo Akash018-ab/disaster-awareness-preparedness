@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block title %}Administrator Console | ResilienceHub{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-white text-dark">
+    <div class="container py-3 max-w-5xl">
+        
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <span class="badge bg-danger text-uppercase font-monospace fw-bold mb-1">Administrative Privileges</span>
+                <h2 class="fw-black text-dark mb-0">System Control Console</h2>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <a href="{{ url_for('index') }}" class="btn btn-sm btn-outline-dark fw-bold">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Portal
+                </a>
+                <span class="badge bg-light text-success border border-success p-2 font-monospace">
+                    <i class="bi bi-shield-lock-fill me-1"></i> Authenticated Admin
+                </span>
+            </div>
+        </div>
+
+        <!-- Metric KPI Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-3 col-6">
+                <div class="card bg-white border rounded-4 p-3 shadow-sm">
+                    <span class="text-xs text-muted font-monospace text-uppercase">Registered Users</span>
+                    <div class="fs-2 fw-black text-dark mt-1">{{ total_users }}</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="card bg-white border rounded-4 p-3 shadow-sm">
+                    <span class="text-xs text-muted font-monospace text-uppercase">Audits Completed</span>
+                    <div class="fs-2 fw-black text-danger mt-1">{{ total_assessments }}</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="card bg-white border rounded-4 p-3 shadow-sm">
+                    <span class="text-xs text-muted font-monospace text-uppercase">Platform Avg Score</span>
+                    <div class="fs-2 fw-black text-warning mt-1">{{ avg_score }} <span class="fs-6 text-muted">/100</span></div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="card bg-white border rounded-4 p-3 shadow-sm">
+                    <span class="text-xs text-muted font-monospace text-uppercase">Incident Reports</span>
+                    <div class="fs-2 fw-black text-primary mt-1">{{ incidents|length }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Logged Incident Reports (From Offline/Online Users) -->
+        <div class="card bg-white border rounded-4 shadow-sm p-4 mb-4">
+            <h5 class="fw-bold text-dark mb-3"><i class="bi bi-broadcast text-danger me-2"></i>Emergency Incident Reports (Database Sync)</h5>
+            
+            {% if incidents %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle small mb-0">
+                    <thead class="table-light">
+                        <tr class="text-muted text-uppercase font-monospace text-xs">
+                            <th>Ticket ID</th>
+                            <th>Hazard</th>
+                            <th>Urgency</th>
+                            <th>Title & Location</th>
+                            <th>Reporter</th>
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for inc in incidents %}
+                        <tr>
+                            <td class="font-monospace text-primary">{{ inc.ticket_id }}</td>
+                            <td><span class="badge bg-secondary font-monospace">{{ inc.hazard_type }}</span></td>
+                            <td><span class="badge bg-danger text-xs">{{ inc.urgency }}</span></td>
+                            <td>
+                                <strong class="d-block text-dark">{{ inc.title }}</strong>
+                                <span class="text-xs text-muted">📍 {{ inc.location }}</span>
+                            </td>
+                            <td>{{ inc.reporter_name }}</td>
+                            <td class="font-monospace text-muted text-xs">{{ (inc.created_at|string)[:16] if inc.created_at else 'Recent' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-muted small">No emergency incident tickets recorded in database.</div>
+            {% endif %}
+        </div>
+
+        <!-- Recent Assessments Table -->
+        <div class="card bg-white border rounded-4 shadow-sm p-4">
+            <h5 class="fw-bold text-dark mb-3"><i class="bi bi-clipboard2-data text-warning me-2"></i>Recent Community Readiness Audits</h5>
+            
+            {% if recent_assessments %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle small mb-0">
+                    <thead class="table-light">
+                        <tr class="text-muted text-uppercase font-monospace text-xs">
+                            <th>ID</th>
+                            <th>Location</th>
+                            <th>Disaster Scope</th>
+                            <th>Score</th>
+                            <th>Rating</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for a in recent_assessments %}
+                        <tr>
+                            <td class="font-monospace text-muted">#{{ a.id }}</td>
+                            <td>{{ a.location }}</td>
+                            <td>{{ a.disaster_type|replace('_', ' ')|title }}</td>
+                            <td class="fw-bold font-monospace fs-6 {% if a.score >= 80 %}text-success{% elif a.score >= 50 %}text-warning{% else %}text-danger{% endif %}">
+                                {{ a.score }}/100
+                            </td>
+                            <td><span class="badge bg-secondary text-xs">{{ a.rating }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-slate-400 small">No assessments logged yet.</div>
+            {% endif %}
+        </div>
+
+    </div>
+</section>
+{% endblock %}

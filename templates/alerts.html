@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}Official Disaster Alerts & Advisories | ResilienceHub{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-navy-dark text-white">
+    <div class="container py-3 max-w-4xl">
+        
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4">
+            <div>
+                <span class="badge bg-danger-subtle text-danger border border-danger-subtle text-uppercase fw-bold mb-2">
+                    Official Early Warning Integration
+                </span>
+                <h1 class="fw-black text-white">Verified Disaster Alerts & Bulletins</h1>
+                <p class="text-slate-400 small mb-0">
+                    Modeled after the official <strong>NDMA SACHET</strong> Common Alerting Protocol (CAP). Demonstrates how civil authorities broadcast geolocated advisories to citizens.
+                </p>
+            </div>
+            <a href="https://sachet.ndma.gov.in" target="_blank" rel="noopener" class="btn btn-sm btn-outline-info mt-3 mt-md-0 fw-bold d-flex align-items-center gap-1">
+                <i class="bi bi-box-arrow-up-right"></i> Official SACHET Portal
+            </a>
+        </div>
+
+        <!-- Demonstration Notice Callout -->
+        <div class="alert alert-warning border-warning small mb-4 d-flex align-items-start gap-2 shadow-sm">
+            <i class="bi bi-exclamation-triangle-fill fs-5 text-warning flex-shrink-0"></i>
+            <div>
+                <strong>Demonstration Mode Notice:</strong> The alerts displayed below simulate real-time Common Alerting Protocol (CAP) data structures. For actionable life-safety situations, always cross-reference the live <a href="https://sachet.ndma.gov.in" target="_blank" class="alert-link">NDMA SACHET Portal</a> or follow your district administration.
+            </div>
+        </div>
+
+        <!-- Simulated Active Alerts Feed -->
+        <div class="space-y-3">
+            
+            <!-- Alert 1: Cyclone Warning (Red) -->
+            <div class="card bg-navy-card border-danger text-white rounded-4 p-4 shadow-sm mb-3">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="badge bg-danger text-white text-uppercase font-monospace fw-bold px-2 py-1">
+                        🔴 RED ALERT (SEVERE WARNING)
+                    </span>
+                    <span class="text-xs text-slate-400 font-monospace">Issued: 32 mins ago</span>
+                </div>
+                <h4 class="fw-bold text-white mb-1">Severe Cyclonic Storm 'Varuna' - Landfall Expected</h4>
+                <div class="small text-danger fw-bold mb-2">
+                    <i class="bi bi-geo-alt-fill me-1"></i> Affected Areas: Coastal Odisha & North Andhra Pradesh (Districts: Puri, Ganjam, Srikakulam)
+                </div>
+                <p class="small text-slate-300 mb-3">
+                    Gale winds exceeding 135 km/h accompanied by heavy to very heavy rainfall and storm surges up to 2.5 meters. Total suspension of fishing operations. Evacuate low-lying coastal hamlets within 5 km of shoreline immediately.
+                </p>
+                <div class="pt-2 border-top border-secondary d-flex justify-content-between align-items-center text-xs text-slate-400 font-monospace">
+                    <span>Source: India Meteorological Department (IMD)</span>
+                    <span class="text-success">CAP Verified</span>
+                </div>
+            </div>
+
+            <!-- Alert 2: Seismic Tremor (Orange) -->
+            <div class="card bg-navy-card border-warning text-white rounded-4 p-4 shadow-sm mb-3">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="badge bg-warning text-dark text-uppercase font-monospace fw-bold px-2 py-1">
+                        🟠 ORANGE WATCH (SEISMIC ADVISORY)
+                    </span>
+                    <span class="text-xs text-slate-400 font-monospace">Issued: 1 hr 15 mins ago</span>
+                </div>
+                <h4 class="fw-bold text-white mb-1">M5.8 Intermediate Focus Tremor - Sub-Himalayan Region</h4>
+                <div class="small text-warning fw-bold mb-2">
+                    <i class="bi bi-geo-alt-fill me-1"></i> Affected Areas: Uttarakhand & Western Nepal Border (Pithoragarh, Chamoli)
+                </div>
+                <p class="small text-slate-300 mb-3">
+                    Moderate shaking felt across northern districts. High probability of localized landslides and boulder slumps on ghat road corridors. SDRF rescue battalions placed on standby.
+                </p>
+                <div class="pt-2 border-top border-secondary d-flex justify-content-between align-items-center text-xs text-slate-400 font-monospace">
+                    <span>Source: National Center for Seismology (NCS)</span>
+                    <span class="text-success">CAP Verified</span>
+                </div>
+            </div>
+
+            <!-- Alert 3: Flash Flood Watch (Yellow) -->
+            <div class="card bg-navy-card border-secondary text-white rounded-4 p-4 shadow-sm">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="badge bg-info text-dark text-uppercase font-monospace fw-bold px-2 py-1">
+                        🟡 YELLOW ADVISORY (RIVERINE MONITORING)
+                    </span>
+                    <span class="text-xs text-slate-400 font-monospace">Issued: 2 hrs ago</span>
+                </div>
+                <h4 class="fw-bold text-white mb-1">River Inundation Watch - Brahmaputra & Subansiri Basins</h4>
+                <div class="small text-info fw-bold mb-2">
+                    <i class="bi bi-geo-alt-fill me-1"></i> Affected Areas: Lower Assam (Kamrup, Dhubri)
+                </div>
+                <p class="small text-slate-300 mb-3">
+                    River levels currently 0.8 meters below danger mark. Continued rainfall over upper catchments may trigger low-lying agricultural flooding within 24 hours.
+                </p>
+                <div class="pt-2 border-top border-secondary d-flex justify-content-between align-items-center text-xs text-slate-400 font-monospace">
+                    <span>Source: Central Water Commission (CWC)</span>
+                    <span class="text-success">CAP Verified</span>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+{% endblock %}

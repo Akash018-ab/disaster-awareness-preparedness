@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResilienceHub | Awareness & Preparedness Towards Disaster Management</title>
+    <meta name="description" content="A real-world, lightweight disaster preparedness platform with hazard guides, official video drills, 72-hour survival kit builder, crisis simulations, and emergency SOS tools.">
+    <meta name="keywords" content="disaster management, preparedness, earthquake, flood, cyclone, wildfire, survival kit, emergency SOS">
+
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ef4444'><path d='M12 2L1 21h22L12 2zm0 3.99L19.53 19H4.47L12 5.99zM11 10v4h2v-4h-2zm0 6v2h2v-2h-2z'/></svg>" type="image/svg+xml">
+
+    <!-- Standalone Offline Stylesheet -->
+    <link rel="stylesheet" href="css/styles.css">
+
+    <!-- Leaflet CSS for Interactive Map (with zero-failure offline fallback) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+</head>
+<body class="crisis-body">
+
+    <!-- TOP EMERGENCY ALERT TICKER BANNER -->
+    <div class="top-emergency-header">
+        <div class="header-inner">
+            <div class="brand-badge">
+                <span class="live-dot"></span>
+                <strong>Resilience<span style="color: var(--accent-red);">Hub</span></strong>
+            </div>
+            <div class="header-actions">
+                <button id="batterySaveBtn" class="pill-btn" onclick="toggleBatteryMode()" title="Toggle OLED Battery Saver">
+                    🔋 <span>Battery Saver</span>
+                </button>
+                <span class="clock-display" id="clockUtc">--:--:--</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN NAVIGATION BAR -->
+    <nav class="main-navbar">
+        <div class="nav-container">
+            <a href="#home" class="nav-brand">
+                <span class="brand-shield-icon">🛡️</span>
+                <div>
+                    <div class="brand-title">Resilience<strong>Hub</strong></div>
+                    <div class="brand-subtitle">Disaster Preparedness & Response</div>
+                </div>
+            </a>
+
+            <!-- Navigation Links -->
+            <div class="nav-links" id="navLinks">
+                <a href="#protocols" class="nav-link" onclick="closeMobileNav()">📖 Protocols</a>
+                <a href="#video-drills" class="nav-link" onclick="closeMobileNav()">🎥 Videos</a>
+                <a href="#survival-kit" class="nav-link" onclick="closeMobileNav()">🎒 Go-Bag</a>
+                <a href="#hazard-map" class="nav-link" onclick="closeMobileNav()">🗺️ Live Map</a>
+                <a href="#drills" class="nav-link" onclick="closeMobileNav()">🎯 Drill</a>
+                <a href="#contacts" class="nav-link" onclick="closeMobileNav()">📞 Helplines</a>
+            </div>
+
+            <div class="nav-right-controls">
+                <!-- SOS Button -->
+                <button class="nav-sos-btn" onclick="openSosModal()">
+                    🚨 <span>SOS</span>
+                </button>
+
+                <!-- User Authentication / Profile Badge -->
+                <div id="navUserArea" class="nav-user-area">
+                    <button id="navLoginBtn" class="pill-btn nav-auth-btn" onclick="openAuthModal('login')">
+                        👤 <span>Sign In / Register</span>
+                    </button>
+                    <div id="navUserBadge" class="user-badge-menu hidden">
+                        <span class="user-greeting" title="Active User Profile">👤 <span id="navUserNameDisplay">Citizen</span></span>
+                        <a id="navDashboardLink" href="/dashboard" onclick="handleDashboardClick(event)" class="btn-xs" title="View Assessment History">📊 Dashboard</a>
+                        <a id="navAdminLink" href="/admin" class="btn-xs hidden" style="border-color: var(--accent-red); color: var(--accent-red);" title="Admin Console">🛡️ Admin</a>
+                        <button onclick="apiLogout()" class="btn-xs" title="Sign Out">🚪 Logout</button>
+                    </div>
+                </div>
+
+                <!-- Mobile Navigation Toggle -->
+                <button id="navMobileToggle" class="nav-mobile-toggle" onclick="toggleMobileNav()" aria-label="Toggle navigation menu" aria-expanded="false">
+                    ☰
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section id="home" class="hero-section">
+        <div class="section-container">
+            <div class="hero-grid">
+                
+                <div class="hero-content">
+                    <div class="hero-badge">
+                        <span>🛡️</span> Civic Disaster Safety & Rapid Response
+                    </div>
+                    
+                    <h1 class="hero-heading">
+                        Awareness & Preparedness Towards <span class="highlight-text">Disaster Management</span>
+                    </h1>
+                    
+                    <p class="hero-desc">
+                        Natural disasters strike without warning. Empower your household with verified <strong>Before, During, and After</strong> protocols, official video safety drills, customized 72-hour survival packs, and immediate emergency SOS tools.
+                    </p>
+
+                    <!-- Quick Metrics -->
+                    <div class="hero-metrics">
+                        <div class="metric-box">
+                            <div class="metric-val text-amber">72 Hours</div>
+                            <div class="metric-lbl">Go-Bag Supply Window</div>
+                        </div>
+                        <div class="metric-box">
+                            <div class="metric-val text-emerald">5 Hazards</div>
+                            <div class="metric-lbl">SOPs & Official Videos</div>
+                        </div>
+                        <div class="metric-box">
+                            <div class="metric-val text-blue">Direct SOS</div>
+                            <div class="metric-lbl">Emergency Response</div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="hero-buttons">
+                        <a href="#video-drills" class="btn btn-red">
+                            🎥 Watch All Video Drills
+                        </a>
+                        <a href="#protocols" class="btn btn-dark">
+                            📖 Study 5 Protocols
+                        </a>
+                        <a href="#survival-kit" class="btn btn-dark">
+                            🎒 72h Survival Kit
+                        </a>
+                        <button onclick="toggleSiren()" class="btn btn-siren" id="heroSirenBtn">
+                            📢 Sound Rescue Siren
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Column: Emergency Command Center -->
+                <div class="hero-widget">
+                    <div class="command-card">
+                        <div class="command-card-header">
+                            <div class="widget-status">
+                                <span class="pulse-ring"></span>
+                                <strong>EMERGENCY COMMAND</strong>
+                            </div>
+                            <span class="tag-client">CLIENT READY</span>
+                        </div>
+
+                        <div class="command-actions">
+                            <!-- Acoustic Siren -->
+                            <div class="action-row">
+                                <div class="action-info">
+                                    <span class="icon-circle bg-red">📢</span>
+                                    <div>
+                                        <div class="action-title">Acoustic Rescue Alarm</div>
+                                        <div class="action-sub">Web Audio synthesizer (no MP3 needed)</div>
+                                    </div>
+                                </div>
+                                <button class="row-btn btn-red" onclick="toggleSiren()" id="quickSirenBtn">
+                                    SIREN
+                                </button>
+                            </div>
+
+                            <!-- Morse Flasher -->
+                            <div class="action-row">
+                                <div class="action-info">
+                                    <span class="icon-circle bg-amber">⚡</span>
+                                    <div>
+                                        <div class="action-title">Morse SOS Screen Strobe</div>
+                                        <div class="action-sub">Blinks screen in SOS (··· — — — ···)</div>
+                                    </div>
+                                </div>
+                                <button class="row-btn btn-amber" onclick="startMorseStrobe()">
+                                    FLASH
+                                </button>
+                            </div>
+
+                            <!-- GPS Fix -->
+                            <div class="action-row">
+                                <div class="action-info">
+                                    <span class="icon-circle bg-emerald">📍</span>
+                                    <div>
+                                        <div class="action-title">Satellite GPS Beacon</div>
+                                        <div class="action-sub" id="gpsStatusSub">Acquire coordinates for SMS</div>
+                                    </div>
+                                </div>
+                                <button class="row-btn btn-emerald" onclick="getGPSCoordinates()">
+                                    LOCATE
+                                </button>
+                            </div>
+
+                            <!-- Universal Speed Dials -->
+                            <div class="speed-dial-box">
+                                <div class="dial-title">PRIMARY EMERGENCY SPEED DIALS</div>
+                                <div class="dial-grid">
+                                    <a href="tel:112" class="dial-pill bg-red">112 <small>Universal</small></a>
+                                    <a href="tel:100" class="dial-pill bg-blue">100 <small>Police</small></a>
+                                    <a href="tel:101" class="dial-pill bg-amber">101 <small>Fire</small></a>
+                                    <a href="tel:108" class="dial-pill bg-emerald">108 <small>Ambulance</small></a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 1: DISASTER PROTOCOLS & EMBEDDED VIDEO DRILLS -->
+    <section id="protocols" class="content-section bg-surface">
+        <div class="section-container">
+            
+            <div class="section-header">
+                <span class="section-tag tag-red">Standard Operating Procedures</span>
+                <h2>Disaster Awareness & Video Drills</h2>
+                <p>Select any hazard to inspect verified Before, During, and After instructions, along with official video drill demonstrations.</p>
+            </div>
+
+            <!-- 5 Core Hazard Selector Badges -->
+            <div class="hazard-pills-grid" id="hazardPills">
+                <button class="hazard-pill active" onclick="switchHazard('earthquake', this)">
+                    <span class="pill-emoji">🏚️</span>
+                    <span class="pill-text">Earthquake</span>
+                </button>
+                <button class="hazard-pill" onclick="switchHazard('flood', this)">
+                    <span class="pill-emoji">🌊</span>
+                    <span class="pill-text">Flood</span>
+                </button>
+                <button class="hazard-pill" onclick="switchHazard('cyclone', this)">
+                    <span class="pill-emoji">🌀</span>
+                    <span class="pill-text">Cyclone</span>
+                </button>
+                <button class="hazard-pill" onclick="switchHazard('wildfire', this)">
+                    <span class="pill-emoji">🔥</span>
+                    <span class="pill-text">Wildfire</span>
+                </button>
+                <button class="hazard-pill" onclick="switchHazard('tsunami', this)">
+                    <span class="pill-emoji">🌊⚠️</span>
+                    <span class="pill-text">Tsunami</span>
+                </button>
+            </div>
+
+            <!-- Active Disaster Display Card -->
+            <div class="disaster-viewer-card">
+                
+                <!-- Viewer Header -->
+                <div class="viewer-header">
+                    <div class="viewer-brand">
+                        <span class="viewer-icon" id="viewerIcon">🏚️</span>
+                        <div>
+                            <h3 id="viewerTitle">Earthquake Readiness & Survival</h3>
+                            <p id="viewerSubtitle">Sudden violent ground shaking caused by fault ruptures with zero advance notice.</p>
+                        </div>
+                    </div>
+                    <div class="viewer-controls">
+                        <button id="voiceBriefBtn" onclick="speakProtocol()" class="btn-sm-action">
+                            🔊 <span>Voice Brief</span>
+                        </button>
+                        <button onclick="window.print()" class="btn-sm-action">
+                            🖨️ <span>Print SOP</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Golden Rule Callout -->
+                <div class="golden-rule-banner">
+                    <span class="rule-icon">⚠️</span>
+                    <div>
+                        <strong id="goldenRuleHeading">Universal Golden Rule: DROP, COVER, AND HOLD ON</strong>
+                        <p id="goldenRuleDesc">Never run outside while ground is shaking. Take shelter under a sturdy table and protect your head.</p>
+                    </div>
+                </div>
+
+                <!-- Video & 3-Phase Content Grid (Dynamic video for all hazards; Small video for Flood) -->
+                <div class="protocol-body-grid" id="protocolBodyGrid">
+                    
+                    <!-- Left Column: Embedded YouTube Video Drill -->
+                    <div class="video-container-box" id="viewerVideoContainer">
+                        <div class="box-title">
+                            <span class="yt-badge">▶ YouTube</span>
+                            <strong id="viewerVideoHeading">Official Video Briefing:</strong>
+                        </div>
+                        <div class="video-responsive-frame" id="viewerVideoFrameWrapper">
+                            <iframe id="hazardVideoIframe" 
+                                    src="https://www.youtube-nocookie.com/embed/e7ho6z32yyo?rel=0" 
+                                    title="Disaster Drill Video Demonstration" 
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                                    referrerpolicy="strict-origin-when-cross-origin"
+                                    allowfullscreen>
+                            </iframe>
+                        </div>
+                        <div class="video-caption" id="viewerVideoCaption">
+                            Demonstration courtesy of verified civil defense authorities.
+                        </div>
+                        <a id="viewerDirectYtBtn" href="https://www.youtube.com/watch?v=e7ho6z32yyo" target="_blank" rel="noopener noreferrer" class="btn-yt-direct">
+                            ▶ Open Video on YouTube (Full HD) ↗
+                        </a>
+                    </div>
+
+                    <!-- Right Column: 3-Phase Safety Steps -->
+                    <div class="sop-phases-box" id="viewerSopBox">
+                        <div class="phase-tabs">
+                            <button class="phase-tab active" onclick="switchPhase('before', this)">1. Before (Mitigate)</button>
+                            <button class="phase-tab" onclick="switchPhase('during', this)">2. During (Survive)</button>
+                            <button class="phase-tab" onclick="switchPhase('after', this)">3. After (Recover)</button>
+                        </div>
+
+                        <div class="phase-cards-list" id="phaseCards">
+                            <!-- Populated via JS -->
+                        </div>
+
+                        <!-- Fatal Mistake Warning -->
+                        <div class="fatal-mistake-box">
+                            <strong>⛔ Common Fatal Mistake to Avoid:</strong>
+                            <p id="fatalMistakeText">Running outside during ground motion! Falling masonry and shattering glass kill more people than building collapse.</p>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- SECTION 2: OFFICIAL DISASTER VIDEO DRILLS (ALL 5 HAZARDS) -->
+    <section id="video-drills" class="content-section bg-main">
+        <div class="section-container">
+            
+            <div class="section-header">
+                <span class="section-tag tag-blue">Visual Safety Training</span>
+                <h2>Official Video Safety Drills</h2>
+                <p>Watch verified video drills and emergency briefings published by civil defense authorities (FEMA, NWS, NOAA, and Red Cross).</p>
+            </div>
+
+            <!-- Video Cards Grid (All 5 hazards with videos; Flood features a compact small video) -->
+            <div class="videos-gallery-grid">
+                
+                <!-- Video 1: Earthquake -->
+                <div class="video-card">
+                    <div class="video-card-badge">
+                        <span>🏚️ Earthquake</span>
+                        <span class="agency-tag">NatGeo / USGS</span>
+                    </div>
+                    <div class="video-responsive-frame">
+                        <iframe src="https://www.youtube-nocookie.com/embed/e7ho6z32yyo?rel=0" 
+                                title="Earthquake Safety & Drop Cover Hold Drill" 
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                                referrerpolicy="strict-origin-when-cross-origin"
+                                allowfullscreen>
+                        </iframe>
+                    </div>
+                    <div class="video-card-body">
+                        <h4>Earthquakes 101 & Structural Safety</h4>
+                        <p>Essential guidance on fault ruptures, shockwave physics, and why taking shelter under sturdy furniture saves lives.</p>
+                        <a href="https://www.youtube.com/watch?v=e7ho6z32yyo" target="_blank" rel="noopener noreferrer" class="btn-yt-direct">
+                            ▶ Open Video on YouTube ↗
+                        </a>
+                        <button onclick="jumpToHazard('earthquake')" class="btn-card-action">
+                            📖 View Earthquake Protocols →
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Video 2: Flood (Small / Compact Video) -->
+                <div class="video-card video-card-small">
+                    <div class="video-card-badge">
+                        <span>🌊 Flood & Flash Flood</span>
+                        <span class="agency-tag agency-small">NWS • Mini Video</span>
+                    </div>
+                    <div class="video-responsive-frame frame-compact">
+                        <iframe src="https://www.youtube-nocookie.com/embed/5JUsYrjg6xU?rel=0" 
+                                title="Flash Flood Safety - Turn Around Don't Drown" 
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                                referrerpolicy="strict-origin-when-cross-origin"
+                                allowfullscreen>
+                        </iframe>
+                    </div>
+                    <div class="video-card-body">
+                        <h4>Turn Around, Don't Drown! (Compact 30s)</h4>
+                        <p>A concise, essential briefing on flash flood dynamics. Just 12 inches of water sweeps away cars, while 6 inches sweeps adults off their feet.</p>
+                        <a href="https://www.youtube.com/watch?v=5JUsYrjg6xU" target="_blank" rel="noopener noreferrer" class="btn-yt-direct">
+                            ▶ Open Video on YouTube ↗
+                        </a>
+                        <button onclick="jumpToHazard('flood')" class="btn-card-action">
+                            📖 View Flood Protocols →
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Video 3: Cyclone -->
+                <div class="video-card">
+                    <div class="video-card-badge">
+                        <span>🌀 Cyclone & Storm</span>
+                        <span class="agency-tag">FEMA / NOAA</span>
+                    </div>
+                    <div class="video-responsive-frame">
+                        <iframe src="https://www.youtube-nocookie.com/embed/LmCnXWN0Dwc?rel=0" 
+                                title="When the Clouds Form - Storm & Cyclone Safety" 
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                                referrerpolicy="strict-origin-when-cross-origin"
+                                allowfullscreen>
+                        </iframe>
+                    </div>
+                    <div class="video-card-body">
+                        <h4>Gale Wind & Storm Surge Protection</h4>
+                        <p>Critical steps on securing structural openings, sheltering in interior hallways, and remaining inside during the deceptive calm eye.</p>
+                        <a href="https://www.youtube.com/watch?v=LmCnXWN0Dwc" target="_blank" rel="noopener noreferrer" class="btn-yt-direct">
+                            ▶ Open Video on YouTube ↗
+                        </a>
+                        <button onclick="jumpToHazard('cyclone')" class="btn-card-action">
+                            📖 View Cyclone Protocols →
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Video 4: Wildfire -->
+                <div class="video-card">
+                    <div class="video-card-badge">
+                        <span>🔥 Wildfire</span>
+                        <span class="agency-tag">NatGeo / CalFire</span>
+                    </div>
+                    <div class="video-responsive-frame">
+                        <iframe src="https://www.youtube-nocookie.com/embed/5hghT1W33cY?rel=0" 
+                                title="Wildfire Dynamics and Rapid Evacuation" 
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                                referrerpolicy="strict-origin-when-cross-origin"
+                                allowfullscreen>
+                        </iframe>
+                    </div>
+                    <div class="video-card-body">
+                        <h4>Wildfires 101 & Evacuation Readiness</h4>
+                        <p>How rapid ember spread ignites homes miles away, how to pack your Go-Bag, wear non-synthetic clothing, and escape safely.</p>
+                        <a href="https://www.youtube.com/watch?v=5hghT1W33cY" target="_blank" rel="noopener noreferrer" class="btn-yt-direct">
+                            ▶ Open Video on YouTube ↗
+                        </a>
+                        <button onclick="jumpToHazard('wildfire')" class="btn-card-action">
+                            📖 View Wildfire Protocols →
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Video 5: Tsunami -->
+                <div class="video-card">
+                    <div class="video-card-badge">
+                        <span>🌊⚠️ Tsunami</span>
+                        <span class="agency-tag">NOAA Ocean Today</span>
+                    </div>
+                    <div class="video-responsive-frame">
+                        <iframe src="https://www.youtube-nocookie.com/embed/x0GX_kc7JZo?rel=0" 
+                                title="Tsunamis: Be Prepared and Stay Safe!" 
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                                referrerpolicy="strict-origin-when-cross-origin"
+                                allowfullscreen>
+                        </iframe>
+                    </div>
+                    <div class="video-card-body">
+                        <h4>Coastal Warnings & High Ground Sprint</h4>
+                        <p>Recognize nature's warning signs: ground shaking and ocean water pulling away. Move immediately 100+ feet above sea level.</p>
+                        <a href="https://www.youtube.com/watch?v=x0GX_kc7JZo" target="_blank" rel="noopener noreferrer" class="btn-yt-direct">
+                            ▶ Open Video on YouTube ↗
+                        </a>
+                        <button onclick="jumpToHazard('tsunami')" class="btn-card-action">
+                            📖 View Tsunami Protocols →
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- SECTION 3: 72-HOUR "GO-BAG" SURVIVAL KIT BUILDER -->
+    <section id="survival-kit" class="content-section bg-surface">
+        <div class="section-container">
+            
+            <div class="section-header">
+                <span class="section-tag tag-amber">Emergency Supply Logistics</span>
+                <h2>72-Hour "Go-Bag" Survival Kit Builder</h2>
+                <p>When municipal utilities and supermarkets close during disasters, your family must be self-reliant for at least 72 hours.</p>
+            </div>
+
+            <div class="kit-grid">
+                
+                <!-- Left: Household Roster & Water Math -->
+                <div class="kit-sidebar">
+                    <div class="sidebar-card">
+                        <h4>Household Composition</h4>
+                        <p class="card-desc">Adjust members to scale required water and calories:</p>
+
+                        <div class="roster-controls">
+                            <div class="roster-row">
+                                <span>Adults:</span>
+                                <div class="stepper">
+                                    <button onclick="changeRoster('adults', -1)">-</button>
+                                    <span id="rosterAdults">2</span>
+                                    <button onclick="changeRoster('adults', 1)">+</button>
+                                </div>
+                            </div>
+                            <div class="roster-row">
+                                <span>Children:</span>
+                                <div class="stepper">
+                                    <button onclick="changeRoster('children', -1)">-</button>
+                                    <span id="rosterChildren">1</span>
+                                    <button onclick="changeRoster('children', 1)">+</button>
+                                </div>
+                            </div>
+                            <div class="roster-row">
+                                <span>Pets:</span>
+                                <div class="stepper">
+                                    <button onclick="changeRoster('pets', -1)">-</button>
+                                    <span id="rosterPets">0</span>
+                                    <button onclick="changeRoster('pets', 1)">+</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Calculated Water Reserve Callout -->
+                        <div class="water-box">
+                            <div class="water-title">💧 Potable Water Reserve Needed:</div>
+                            <div class="water-val" id="waterAmountText">9 Gallons (34 Liters)</div>
+                            <div class="water-sub">1 gal/person/day for 3 days minimum.</div>
+                        </div>
+
+                        <!-- Progress Bar -->
+                        <div class="readiness-box">
+                            <div class="readiness-header">
+                                <span>Kit Preparedness:</span>
+                                <strong id="kitPercent" class="text-amber">0%</strong>
+                            </div>
+                            <div class="progress-bar-track">
+                                <div class="progress-bar-fill" id="kitFill" style="width: 0%"></div>
+                            </div>
+                            <div class="readiness-status" id="kitStatus">Unprepared</div>
+                        </div>
+
+                        <button onclick="window.print()" class="btn btn-print">
+                            🖨️ Print Packing List
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right: Categorized Supply Checklist -->
+                <div class="kit-main">
+                    <div class="checklist-card">
+                        <div class="checklist-header">
+                            <h4>Essential 72-Hour Supply Checklist</h4>
+                            <span class="checklist-count" id="kitCountText">0 of 24 packed</span>
+                        </div>
+                        <div class="checklist-items" id="kitItems">
+                            <!-- Populated via JS -->
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- SECTION 4: TACTICAL HAZARD MAP & LIVE INCIDENTS -->
+    <section id="hazard-map" class="content-section bg-surface">
+        <div class="section-container">
+            
+            <div class="section-header">
+                <span class="section-tag tag-blue">Situation Awareness</span>
+                <h2>Live Hazard & Early Warning Tracker</h2>
+                <p>Simulated tracking of active seismic tremors, cyclone storm tracks, and flood inundation zones.</p>
+            </div>
+
+            <div class="map-layout-grid">
+                <!-- Map Canvas Container (Uses Leaflet online or Canvas radar offline) -->
+                <div class="map-viewport-box">
+                    <div id="disasterMap" class="map-canvas-element"></div>
+                    <div class="map-status-overlay">
+                        🟢 Advisory &nbsp;|&nbsp; 🟡 Watch &nbsp;|&nbsp; 🔴 Evacuation Warning
+                    </div>
+                </div>
+
+                <!-- Active Incident Feed -->
+                <div class="incident-feed-box">
+                    <div class="feed-header">
+                        <h4>Active Incident Bulletin</h4>
+                        <span class="feed-badge">LIVE MONITOR</span>
+                    </div>
+                    <button class="incident-report-trigger-btn btn-block" onclick="openIncidentModal()">
+                        🚨 Report Hazard Incident to DB
+                    </button>
+                    <div class="feed-list" id="feedList">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- SECTION 5: CRISIS DECISION DRILL SIMULATOR -->
+    <section id="drills" class="content-section bg-main">
+        <div class="section-container">
+            
+            <div class="section-header">
+                <span class="section-tag tag-emerald">Tactical Training</span>
+                <h2>What-If Crisis Decision Simulator</h2>
+                <p>Test your immediate survival reflexes. Choose your response to real-world emergency dilemmas.</p>
+            </div>
+
+            <div class="drill-card">
+                <div class="drill-card-header">
+                    <span class="drill-badge" id="drillStepText">Scenario 1 of 5</span>
+                    <span class="drill-score">Score: <strong id="drillScoreText" class="text-emerald">0</strong> pts</span>
+                </div>
+
+                <div class="drill-body" id="drillCardBody">
+                    <h3 class="drill-question" id="drillQuestionText">Loading scenario...</h3>
+                    <div class="drill-options" id="drillOptionsList">
+                        <!-- Options injected via JS -->
+                    </div>
+                    <div class="drill-feedback hidden" id="drillFeedbackBox"></div>
+                </div>
+
+                <div class="drill-card-footer">
+                    <button onclick="restartDrill()" class="btn-text">Restart Drill</button>
+                    <button id="drillNextBtn" onclick="nextDrill()" disabled class="btn btn-emerald">
+                        Next Scenario →
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- SECTION 6: EMERGENCY CONTACTS & HELPLINES -->
+    <section id="contacts" class="content-section bg-surface">
+        <div class="section-container">
+            
+            <div class="section-header">
+                <span class="section-tag tag-red">Verified Response Directory</span>
+                <h2>Emergency Hotlines & Helplines</h2>
+                <p>Keep these verified contact numbers saved in your phone and written down in your wallet.</p>
+            </div>
+
+            <!-- Universal 112 Banner -->
+            <div class="universal-banner">
+                <div class="banner-content">
+                    <span class="banner-badge">NATIONAL UNIVERSAL EMERGENCY SERVICE</span>
+                    <h2>DIAL 112</h2>
+                    <p>Single integrated emergency contact for Police (100), Fire (101), and Ambulance (108) across all Indian States and internationally.</p>
+                </div>
+                <a href="tel:112" class="banner-call-btn">
+                    📞 Call 112 Now
+                </a>
+            </div>
+
+            <!-- India Official Emergency Helplines -->
+            <div class="helplines-grid" id="helplinesGrid">
+                <div class="helpline-card">
+                    <span class="card-tag">Disaster Rescue</span>
+                    <h4>National Disaster Response Force (NDRF)</h4>
+                    <p>Specialized flood, earthquake, and building collapse rescue battalions.</p>
+                    <div class="card-footer-row">
+                        <span class="hotline-number">1078</span>
+                        <a href="tel:1078" class="call-btn">Call NDRF</a>
+                    </div>
+                </div>
+
+                <div class="helpline-card">
+                    <span class="card-tag">State Cell</span>
+                    <h4>State Emergency Operations (SEOC)</h4>
+                    <p>State-level emergency relief, civil defense, and logistics coordination.</p>
+                    <div class="card-footer-row">
+                        <span class="hotline-number">1070</span>
+                        <a href="tel:1070" class="call-btn">Call SEOC</a>
+                    </div>
+                </div>
+
+                <div class="helpline-card">
+                    <span class="card-tag">Fire Suppression</span>
+                    <h4>Fire & Rescue Brigade</h4>
+                    <p>Structural fires, hazardous chemical leaks, and entrapment extraction.</p>
+                    <div class="card-footer-row">
+                        <span class="hotline-number">101 / 999</span>
+                        <a href="tel:101" class="call-btn">Call Fire</a>
+                    </div>
+                </div>
+
+                <div class="helpline-card">
+                    <span class="card-tag">Medical Life Support</span>
+                    <h4>Emergency Ambulance Transit</h4>
+                    <p>Immediate trauma paramedic transit, cardiac care, and hospital triage.</p>
+                    <div class="card-footer-row">
+                        <span class="hotline-number">108 / 102</span>
+                        <a href="tel:108" class="call-btn">Call 108</a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="main-footer">
+        <div class="section-container">
+            <div class="footer-row">
+                <div>
+                    <div class="footer-brand">Resilience<strong>Hub</strong></div>
+                    <p>A full-stack, civic-grade emergency preparedness platform built with Before-During-After SOPs, video safety drills, survival kit logistics, and offline resilience.</p>
+                </div>
+                <div class="footer-links">
+                    <strong>Official Portals:</strong>
+                    <ul>
+                        <li><a href="https://sachet.ndma.gov.in" target="_blank" rel="noopener">NDMA SACHET Alert Portal</a></li>
+                        <li><a href="https://ndma.gov.in" target="_blank" rel="noopener">National Disaster Management Authority</a></li>
+                        <li><a href="https://ready.gov" target="_blank" rel="noopener">FEMA Ready.gov</a></li>
+                        <li><a href="https://redcross.org" target="_blank" rel="noopener">International Red Cross</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL: SOS TOOLKIT FULLSCREEN OVERLAY -->
+    <div id="sosModal" class="modal-backdrop hidden" onclick="closeSosModal(event)">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3>🚨 EMERGENCY SOS COMMAND</h3>
+                <button onclick="closeSosModalDirect()" class="modal-close">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-row">
+                    <div>
+                        <strong>Acoustic Rescue Alarm</strong>
+                        <p>High-pitch sweep alarm for search & rescue</p>
+                    </div>
+                    <button id="modalSirenBtn" class="btn btn-red btn-sm" onclick="toggleSiren()">
+                        START SIREN
+                    </button>
+                </div>
+                <div class="modal-row">
+                    <div>
+                        <strong>Morse Code Screen Strobe</strong>
+                        <p>Blinks display in international SOS</p>
+                    </div>
+                    <button class="btn btn-amber btn-sm" onclick="startMorseStrobe()">
+                        START FLASH
+                    </button>
+                </div>
+                <div class="modal-row">
+                    <div>
+                        <strong>GPS Rescue Link</strong>
+                        <p id="modalGpsLabel">Acquires exact coordinates</p>
+                    </div>
+                    <button class="btn btn-emerald btn-sm" onclick="getGPSCoordinates()">
+                        COPY GPS
+                    </button>
+                </div>
+                <div class="modal-row">
+                    <div>
+                        <strong>Report Live Incident</strong>
+                        <p>Dispatch real-time emergency hazard to DB</p>
+                    </div>
+                    <button class="btn btn-blue btn-sm" onclick="closeSosModalDirect(); openIncidentModal();">
+                        REPORT NOW
+                    </button>
+                </div>
+                <a href="tel:112" class="btn btn-red btn-block">
+                    📞 DIAL 112 / 911 UNIVERSAL
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: REPORT EMERGENCY INCIDENT (DATABASE INSERT) -->
+    <div id="incidentModal" class="modal-backdrop hidden" onclick="closeIncidentModal(event)">
+        <div class="modal-dialog modal-form">
+            <div class="modal-header">
+                <h3>🚨 REPORT HAZARD INCIDENT</h3>
+                <button onclick="closeIncidentModalDirect()" class="modal-close">✕</button>
+            </div>
+            <div class="modal-body">
+                <div id="incidentAlertBox" class="alert-box hidden"></div>
+
+                <form id="incidentReportForm" onsubmit="submitIncidentReport(event)">
+                    <div class="modal-row-grid">
+                        <div class="form-group">
+                            <label class="form-label">Hazard Category *</label>
+                            <select id="incHazardType" class="modal-select" required>
+                                <option value="Earthquake">🏚️ Earthquake</option>
+                                <option value="Flood" selected>🌊 Floods & Flash Flood</option>
+                                <option value="Cyclone">🌀 Cyclone & Gale Winds</option>
+                                <option value="Wildfire">🔥 Wildfire / Brush Fire</option>
+                                <option value="Tsunami">🌊⚠️ Tsunami Surge</option>
+                                <option value="Other">⚠️ Other Emergency</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Urgency Level *</label>
+                            <select id="incUrgency" class="modal-select" required>
+                                <option value="Critical" selected>🔴 Critical (Immediate Threat)</option>
+                                <option value="Urgent">🟡 Urgent (Evacuate / Action)</option>
+                                <option value="Advisory">🟢 Advisory (Watch / Monitor)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Incident Headline / Summary *</label>
+                        <input type="text" id="incTitle" class="modal-input" placeholder="e.g. Flash Flood Water Over Main Highway Bridge" required>
+                    </div>
+
+                    <div class="modal-row-grid">
+                        <div class="form-group">
+                            <label class="form-label">Location / Landmark *</label>
+                            <input type="text" id="incLocation" class="modal-input" placeholder="e.g. Sector 4, Submerged Underpass" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">GPS Fix (Lat, Lng)</label>
+                            <div style="display: flex; gap: 6px;">
+                                <input type="text" id="incCoords" class="modal-input" placeholder="e.g. 28.6139, 77.2090">
+                                <button type="button" class="btn btn-blue btn-sm" onclick="autoFillIncidentGPS()" title="Auto-detect GPS">📍 GPS</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Situation Details & Hazards Observed *</label>
+                        <textarea id="incDesc" class="modal-textarea" placeholder="Describe depth of water, trapped vehicles, blocked roads, or powerlines down..." required></textarea>
+                    </div>
+
+                    <div class="modal-row-grid">
+                        <div class="form-group">
+                            <label class="form-label">Reporter Name (Optional)</label>
+                            <input type="text" id="incReporter" class="modal-input" placeholder="Your name or Citizen">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Emergency Phone (Optional)</label>
+                            <input type="tel" id="incPhone" class="modal-input" placeholder="e.g. 9876543210">
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 10px; margin-top: 10px;">
+                        <button type="submit" id="incSubmitBtn" class="btn btn-red btn-block">
+                            💾 SUBMIT INCIDENT TO DATABASE
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: USER AUTHENTICATION (SIGN IN / REGISTER) -->
+    <div id="authModal" class="modal-backdrop hidden" onclick="closeAuthModal(event)">
+        <div class="modal-dialog modal-form">
+            <div class="modal-header modal-header-blue">
+                <h3 id="authModalTitle">👤 CITIZEN ACCESS PORTAL</h3>
+                <button onclick="closeAuthModalDirect()" class="modal-close">✕</button>
+            </div>
+            <div class="modal-body">
+                <!-- Tabs: Sign In / Create Account -->
+                <div class="auth-tabs">
+                    <button id="tabLoginBtn" class="auth-tab active" onclick="switchAuthTab('login')">Sign In</button>
+                    <button id="tabRegisterBtn" class="auth-tab" onclick="switchAuthTab('register')">Create Account</button>
+                </div>
+
+                <div id="authAlertBox" class="alert-box hidden"></div>
+
+                <!-- LOGIN FORM -->
+                <form id="loginForm" onsubmit="submitApiLogin(event)">
+                    <div class="form-group">
+                        <label class="form-label">Email Address *</label>
+                        <input type="email" id="loginEmail" class="modal-input" placeholder="user@resiliencehub.org" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password *</label>
+                        <input type="password" id="loginPassword" class="modal-input" placeholder="••••••••" required>
+                    </div>
+                    <p style="font-size: 11px; color: var(--text-dim); margin-bottom: 12px;">
+                        💡 Demo Admin: <code>admin@resiliencehub.org</code> / <code>admin123</code>
+                    </p>
+                    <button type="submit" id="loginSubmitBtn" class="btn btn-blue btn-block">
+                        🔐 SIGN IN
+                    </button>
+                </form>
+
+                <!-- REGISTER FORM -->
+                <form id="registerForm" class="hidden" onsubmit="submitApiRegister(event)">
+                    <div class="form-group">
+                        <label class="form-label">Full Name *</label>
+                        <input type="text" id="regName" class="modal-input" placeholder="e.g. Ramesh Kumar" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email Address *</label>
+                        <input type="email" id="regEmail" class="modal-input" placeholder="ramesh@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">City / District *</label>
+                        <input type="text" id="regCity" class="modal-input" placeholder="e.g. Bangalore, Karnataka" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password (Min 6 chars) *</label>
+                        <input type="password" id="regPassword" class="modal-input" placeholder="••••••••" minlength="6" required>
+                    </div>
+                    <button type="submit" id="regSubmitBtn" class="btn btn-emerald btn-block">
+                        ✨ CREATE ACCOUNT & SYNC GO-BAG
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: OFFLINE / LOCAL USER DASHBOARD -->
+    <div id="offlineDashboardModal" class="modal-backdrop hidden" onclick="closeOfflineDashboardModal(event)">
+        <div class="modal-dialog modal-form">
+            <div class="modal-header modal-header-blue">
+                <h3>📊 CITIZEN PREPAREDNESS DASHBOARD</h3>
+                <button onclick="closeOfflineDashboardModalDirect()" class="modal-close">✕</button>
+            </div>
+            <div class="modal-body" id="offlineDashboardBody">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: INCIDENT DETAIL VIEWER -->
+    <div id="incidentDetailModal" class="modal-backdrop hidden" onclick="closeIncidentDetailModal(event)">
+        <div class="modal-dialog modal-form">
+            <div class="modal-header modal-header-blue">
+                <h3 id="incDetailModalTitle">🚨 INCIDENT BRIEFING</h3>
+                <button onclick="closeIncidentDetailModalDirect()" class="modal-close">✕</button>
+            </div>
+            <div class="modal-body" id="incDetailModalBody">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- FULLSCREEN MORSE STROBE FLASHER OVERLAY -->
+    <div id="strobeOverlay" onclick="stopMorseStrobe()" class="strobe-screen hidden">
+        <div class="strobe-content">
+            <div class="strobe-text">SOS</div>
+            <div class="strobe-sub">Tap anywhere to stop emergency strobe</div>
+        </div>
+    </div>
+
+    <!-- Leaflet JS CDN -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <!-- Standalone Unified JavaScript Logic -->
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+
+</body>
+</html>
